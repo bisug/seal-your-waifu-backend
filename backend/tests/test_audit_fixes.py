@@ -645,8 +645,11 @@ def test_mongo_database_pool_options():
         connection.Database("mongodb://localhost:27017")
         mock_mongo.assert_called_once()
         kwargs = mock_mongo.call_args.kwargs
-        assert kwargs.get("maxIdleTimeMS") == 45000
+        # Keep one warm connection; avoid churn on small Heroku dyno.
+        assert kwargs.get("maxIdleTimeMS") == 120000
         assert kwargs.get("waitQueueTimeoutMS") == 5000
+        assert kwargs.get("maxPoolSize") == 20
+        assert kwargs.get("minPoolSize") == 1
 
 
 @pytest.mark.asyncio

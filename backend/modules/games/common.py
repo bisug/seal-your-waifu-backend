@@ -56,7 +56,7 @@ async def ensure_registered_user(message: types.Message) -> bool:
         ]
     )
     text = (
-        "? <b>Registration required.</b>\n\n"
+        "❌ <b>Registration required.</b>\n\n"
         f"<a href='tg://user?id={user.id}'>{html_escape(user.first_name)}</a>, "
         "start the bot in private messages first to play and earn coins."
     )

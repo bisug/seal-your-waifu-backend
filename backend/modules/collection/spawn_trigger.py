@@ -35,19 +35,20 @@ async def message_counter_handler(_, message: types.Message):
         increment_message_count(chat_id, user_id),
     )
 
-    if count % 10 == 0:
-        SPAWN_LOGGER.info(f"Chat {chat_id} reached {count} messages.")
+    if count % 10 != 0:
+        return
+    SPAWN_LOGGER.info(f"Chat {chat_id} reached {count} messages.")
 
     target_freq, _ = await get_target_spawn_frequency(chat_id)
-    if count % target_freq == 0:
-        if await _next_pokemon_spawn_slot(chat_id) and not await get_active_pokemon_spawn(chat_id):
-            SPAWN_LOGGER.info(f"PokAcmon spawn triggered in {chat_id} (count={count})")
-            if await send_pokemon_spawn(chat_id):
-                return
-        SPAWN_LOGGER.info(
-            f"Standard spawn triggered in {chat_id} (count={count}, freq={target_freq})"
-        )
-        await send_character(chat_id)
+    if count % target_freq != 0:
+        return
+
+    if await _next_pokemon_spawn_slot(chat_id) and not await get_active_pokemon_spawn(chat_id):
+        SPAWN_LOGGER.info(f"PokAcmon spawn triggered in {chat_id} (count={count})")
+        if await send_pokemon_spawn(chat_id):
+            return
+    SPAWN_LOGGER.info(f"Standard spawn triggered in {chat_id} (count={count}, freq={target_freq})")
+    await send_character(chat_id)
 
 
 @app.on_message(filters.command("cnow") & filters.group)

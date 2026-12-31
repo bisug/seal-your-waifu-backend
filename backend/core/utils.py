@@ -4,6 +4,7 @@ import logging
 from datetime import UTC, datetime
 from functools import wraps
 
+from cachetools import TTLCache
 from pyrogram import enums, errors, types
 from pyrogram.errors import FloodWait
 
@@ -66,10 +67,16 @@ def format_currency(amount: int, symbol: str = "🪙") -> str:
         return f"0 {symbol}"
 
 
+_member_ok_cache: TTLCache[int, int] = TTLCache(maxsize=2000, ttl=300)
+
+
 async def check_member_requirement(bot, chat, min_count=50):
 
     if chat.type in [enums.ChatType.PRIVATE, enums.ChatType.BOT]:
         return False, "group_only", 0
+    cached_count = _member_ok_cache.get(chat.id)
+    if cached_count is not None:
+        return True, None, cached_count
     try:
         count = await bot.get_chat_members_count(chat.id)
         if count < min_count:
@@ -81,6 +88,7 @@ async def check_member_requirement(bot, chat, min_count=50):
             return False, "main_bot_missing", count
         except Exception as e:
             LOGGER.debug(f"User participation check failed: {e}")
+        _member_ok_cache[chat.id] = count
         return True, None, count
     except Exception as e:
         LOGGER.error(f"Group membership resolution error: {e}")

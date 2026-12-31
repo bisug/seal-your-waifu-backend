@@ -1,6 +1,7 @@
 import re
 from datetime import timedelta
 
+from cachetools import TTLCache
 from pymongo import ReturnDocument
 from pyrogram import enums, filters, types
 
@@ -22,6 +23,20 @@ NAME_GUESS_PLAYER_BONUS = 25
 NAME_GUESS_MAX_REWARD = 300
 NAME_GUESS_MID_MILESTONE_BONUS = 1_500
 NAME_GUESS_ELITE_MILESTONE_BONUS = 3_000
+# Skip DB lookups for chats with no active nguess (refreshed on miss).
+_ACTIVE_CHATS: TTLCache[int, bool] = TTLCache(
+    maxsize=10000, ttl=int(NGUESS_TTL.total_seconds()) + 30
+)
+_MISS_CHECK: TTLCache[int, bool] = TTLCache(maxsize=10000, ttl=90)
+
+
+def _mark_active(chat_id: int) -> None:
+    _ACTIVE_CHATS[chat_id] = True
+    _MISS_CHECK.pop(chat_id, None)
+
+
+def _mark_inactive(chat_id: int) -> None:
+    _ACTIVE_CHATS.pop(chat_id, None)
 
 
 async def start_nguess_game(chat_id):
@@ -51,6 +66,7 @@ async def start_nguess_game(chat_id):
         },
         upsert=True,
     )
+    _mark_active(chat_id)
     anime_name = char["anime"]
     briefing = f"Identify this character from the series <b>{html_escape(anime_name)}</b>"
     char_img = get_character_image(char)
@@ -63,6 +79,7 @@ async def start_nguess_game(chat_id):
     )
     if not sent:
         await sessions_collection.delete_one({"_id": f"nguess:{chat_id}"})
+        _mark_inactive(chat_id)
         await app.send_message_safe(
             chat_id, text=html_escape("CRITICAL FAILURE: Transponder link lost."), auto_delete=300
         )
@@ -154,9 +171,26 @@ async def nguess_check_handler(_, message: types.Message):
     if not message.from_user or not message.text or message.text.startswith("/"):
         return
     chat_id = message.chat.id
+    if chat_id not in _ACTIVE_CHATS:
+        if chat_id in _MISS_CHECK:
+            return
+        # One probe per miss window to stay correct after restart.
+        probe = await sessions_collection.find_one(
+            {"_id": f"nguess:{chat_id}"}, {"_id": 1, "expires_at_dt": 1}
+        )
+        if not probe:
+            _MISS_CHECK[chat_id] = True
+            return
+        expires_at = probe.get("expires_at_dt")
+        if expires_at and expires_at.replace(tzinfo=None) <= get_now_utc().replace(tzinfo=None):
+            _MISS_CHECK[chat_id] = True
+            return
+        _mark_active(chat_id)
     now = get_now_utc()
     session = await sessions_collection.find_one(_open_session_filter(chat_id, now))
     if not session:
+        _mark_inactive(chat_id)
+        _MISS_CHECK[chat_id] = True
         return
     guess = message.text.lower().strip()
     char = session["char"]
@@ -197,13 +231,14 @@ async def nguess_check_handler(_, message: types.Message):
     await sessions_collection.delete_one(
         {"_id": f"nguess:{chat_id}", "winner_id": message.from_user.id}
     )
+    _mark_inactive(chat_id)
     display_progress = total_guesses % 100 if total_guesses % 100 != 0 else 100
     mention = f'<a href="tg://user?id={message.from_user.id}">{html_escape(message.from_user.first_name)}</a>'
     target_name = html_escape(char["name"])
     success_msg = (
-        f"? {mention} identified <b>{target_name}</b>!\n"
-        f"?? <b>Bounty:</b> +{reward} Coins\n"
-        f"?? <b>Progress:</b> {display_progress}/100{milestone_text}"
+        f"✅ {mention} identified <b>{target_name}</b>!\n"
+        f"💰 <b>Bounty:</b> +{reward} Coins\n"
+        f"📈 <b>Progress:</b> {display_progress}/100{milestone_text}"
     )
     await app.send_message_safe(
         chat_id, text=success_msg, parse_mode=enums.ParseMode.HTML, auto_delete=300

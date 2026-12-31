@@ -4,6 +4,7 @@ import time
 import unicodedata
 from datetime import timedelta
 
+from cachetools import TTLCache
 from pyrogram import enums, filters, types
 
 from bots.main import app
@@ -24,6 +25,18 @@ LOGGER = get_logger(__name__)
 TIMEOUT = 60
 SCRAMBLE_SESSION_TTL = timedelta(seconds=TIMEOUT + 30)
 REWARD = 250
+# Skip DB lookups for chats with no active scramble (refreshed on miss).
+_ACTIVE_CHATS: TTLCache[int, bool] = TTLCache(maxsize=10000, ttl=TIMEOUT + 30)
+_MISS_CHECK: TTLCache[int, float] = TTLCache(maxsize=10000, ttl=90)
+
+
+def _mark_active(chat_id: int) -> None:
+    _ACTIVE_CHATS[chat_id] = True
+    _MISS_CHECK.pop(chat_id, None)
+
+
+def _mark_inactive(chat_id: int) -> None:
+    _ACTIVE_CHATS.pop(chat_id, None)
 
 
 def normalize_answer(text: str) -> str:
@@ -53,10 +66,11 @@ async def game_timeout_manager(chat_id, start_time):
     session = await sessions_collection.find_one({"_id": f"scramble:{chat_id}"})
     if session and session.get("start_time") == start_time:
         await sessions_collection.delete_one({"_id": f"scramble:{chat_id}"})
+        _mark_inactive(chat_id)
         target = session.get("target_word", "Unknown")
         char_name = session.get("original_name", "Unknown")
         text = (
-            f"⏱ <b>Time's up!</b>\n"
+            f"\u23f1 <b>Time's up!</b>\n"
             f"The word was: <b>{html_escape(target)}</b>\n"
             f"Character: <b>{html_escape(char_name)}</b>"
         )
@@ -70,18 +84,20 @@ async def start_scramble_game(chat_id):
         if existing:
             elapsed = time.time() - existing.get("start_time", 0)
             if elapsed < TIMEOUT:
+                _mark_active(chat_id)
                 return await app.send_message_safe(
                     chat_id,
-                    f"⚠️ <b>Game Active:</b> A scramble game is already in progress! Use <code>/scramble</code> again in {int(TIMEOUT - elapsed)}s if no one identifies it.",
+                    f"\u26a0\ufe0f <b>Game active.</b> A scramble is already in progress. Try again in {int(TIMEOUT - elapsed)}s if no one solves it.",
                     parse_mode=enums.ParseMode.HTML,
                     auto_delete=30,
                 )
+            _mark_inactive(chat_id)
 
         cursor = await collection.aggregate([{"$sample": {"size": 1}}])
         res = await cursor.to_list(length=1)
         if not res:
             return await app.send_message_safe(
-                chat_id, "❌ <b>No characters found.</b>", parse_mode=enums.ParseMode.HTML
+                chat_id, "\u274c <b>No characters found.</b>", parse_mode=enums.ParseMode.HTML
             )
         char = res[0]
         original_name = char["name"]
@@ -110,12 +126,13 @@ async def start_scramble_game(chat_id):
             },
             upsert=True,
         )
+        _mark_active(chat_id)
         text = (
-            "🧩 <b>Unscramble the Character Name!</b>\n\n"
+            "\U0001f9e9 <b>Unscramble the Character Name!</b>\n\n"
             f"Series: <b>{html_escape(char['anime'])}</b>\n"
             f"Letters: <code>{scrambled}</code>\n\n"
-            f"💰 <b>Reward:</b> {REWARD} Coins\n"
-            f"⏱ <b>Time:</b> 1 minute"
+            f"\U0001f4b0 <b>Reward:</b> {REWARD} Coins\n"
+            f"\u23f1 <b>Time:</b> 1 minute"
         )
         await app.send_message_safe(chat_id, text, parse_mode=enums.ParseMode.HTML)
 
@@ -124,7 +141,7 @@ async def start_scramble_game(chat_id):
         LOGGER.error(f"Error in start_scramble_game: {e}")
         await app.send_message_safe(
             chat_id,
-            "❌ <b>Could not start the game.</b>",
+            "\u274c <b>Could not start the game.</b>",
             parse_mode=enums.ParseMode.HTML,
         )
 
@@ -143,6 +160,22 @@ async def scramble_guess_handler(_, message: types.Message):
     if not message.text or message.text.startswith("/") or not message.from_user:
         return
     chat_id = message.chat.id
+    if chat_id not in _ACTIVE_CHATS:
+        if chat_id in _MISS_CHECK:
+            return
+        # One probe per miss window to stay correct after restart.
+        now = get_now_utc()
+        probe = await sessions_collection.find_one(
+            {"_id": f"scramble:{chat_id}"}, {"_id": 1, "expires_at_dt": 1}
+        )
+        if not probe:
+            _MISS_CHECK[chat_id] = True
+            return
+        expires_at = probe.get("expires_at_dt")
+        if expires_at and expires_at.replace(tzinfo=None) <= now.replace(tzinfo=None):
+            _MISS_CHECK[chat_id] = True
+            return
+        _mark_active(chat_id)
 
     now = get_now_utc()
     session = await sessions_collection.find_one(
@@ -155,6 +188,8 @@ async def scramble_guess_handler(_, message: types.Message):
         }
     )
     if not session:
+        _mark_inactive(chat_id)
+        _MISS_CHECK[chat_id] = True
         return
 
     if time.time() - session["start_time"] > TIMEOUT + 5:
@@ -170,6 +205,7 @@ async def scramble_guess_handler(_, message: types.Message):
         )
         if res.deleted_count == 0:
             return
+        _mark_inactive(chat_id)
         user_id = message.from_user.id
         await award_gamebot_shards(
             message.from_user,
@@ -182,10 +218,10 @@ async def scramble_guess_handler(_, message: types.Message):
         )
         await app.send_message_safe(
             chat_id,
-            f"🎉 {mention} unscrambled it correctly!\n"
-            f"✅ The word was: <b>{html_escape(session['target_word'])}</b>\n"
-            f"👤 Character: <b>{html_escape(session['original_name'])}</b>\n"
-            f"💰 <b>Reward:</b> +{REWARD} Coins",
+            f"\U0001f389 {mention} unscrambled it correctly!\n"
+            f"\u2705 The word was: <b>{html_escape(session['target_word'])}</b>\n"
+            f"\U0001f464 Character: <b>{html_escape(session['original_name'])}</b>\n"
+            f"\U0001f4b0 <b>Reward:</b> +{REWARD} Coins",
             parse_mode=enums.ParseMode.HTML,
             reply_parameters=types.ReplyParameters(message_id=message.id),
         )

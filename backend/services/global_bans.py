@@ -7,7 +7,7 @@ from core.cache import cache_delete, cache_get_json, cache_set_json
 from core.utils import get_now_utc, parse_user_id
 from database import global_group_bans_collection, global_user_bans_collection
 
-CACHE_TTL = 60
+CACHE_TTL = 300  # longer negative cache; ban/unban invalidates immediately
 DEFAULT_GBAN_DAYS = 30
 MAX_GBAN_CACHE_SIZE = 5000
 

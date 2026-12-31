@@ -1044,12 +1044,34 @@ async def get_active_pokemon_spawn(chat_id: int) -> dict[str, Any] | None:
             except Exception:
                 pass
         return None
-    return {
+    result = {
         "dex": doc["pokemon"]["dex"],
         "name": doc["pokemon"]["name"],
         "message_id": doc.get("message_id"),
         "choices": doc.get("choices") or [doc["pokemon"]],
     }
+    if _cache:
+        try:
+            ttl = max(
+                1,
+                int(POKEMON_SPAWN_STATE_TTL - (time.time() - float(doc.get("last_spawn_time", 0)))),
+            )
+            async with _cache.pipeline(transaction=False) as pipe:
+                pipe.hset(
+                    key,
+                    mapping={
+                        "dex": str(result["dex"]),
+                        "name": result["name"],
+                        "choices": json.dumps(result["choices"], default=str),
+                        "message_id": str(result.get("message_id") or 0),
+                        "last_spawn_time": str(doc.get("last_spawn_time", time.time())),
+                    },
+                )
+                pipe.expire(key, ttl)
+                await pipe.execute()
+        except Exception as e:
+            LOGGER.debug(f"Cache warm bypassed: {e}")
+    return result
 
 
 async def claim_pokemon_choice(

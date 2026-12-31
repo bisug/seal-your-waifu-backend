@@ -1,3 +1,4 @@
+import asyncio
 import os
 import platform
 import time
@@ -95,17 +96,23 @@ async def ping(_, message: types.Message) -> None:
 @handle_errors
 async def stats(_, message: types.Message) -> None:
     db_start = time.time()
-    await db.command("ping")
+    (
+        _,
+        total_characters,
+        total_users,
+        total_groups,
+        game_docs,
+    ) = await asyncio.gather(
+        db.command("ping"),
+        collection.estimated_document_count(),
+        user_collection.estimated_document_count(),
+        group_collection.estimated_document_count(),
+        sessions_collection.find(
+            {"id": {"$in": ["gamebot_global_stats", "nguess_global_stats"]}}
+        ).to_list(length=2),
+    )
     db_ping = (time.time() - db_start) * 1000
-
-    total_characters = await collection.estimated_document_count()
-    total_users = await user_collection.estimated_document_count()
-    total_groups = await group_collection.estimated_document_count()
     uptime = get_readable_time(time.time() - StartTime)
-
-    game_docs = await sessions_collection.find(
-        {"id": {"$in": ["gamebot_global_stats", "nguess_global_stats"]}}
-    ).to_list(length=2)
     game_by_id = {doc.get("id"): doc for doc in game_docs}
     game = game_by_id.get("gamebot_global_stats", {})
     nguess = game_by_id.get("nguess_global_stats", {})

@@ -62,10 +62,10 @@ class Database:
             connectTimeoutMS=5000,
             serverSelectionTimeoutMS=5000,
             socketTimeoutMS=60000,
-            maxIdleTimeMS=45000,
+            maxIdleTimeMS=120000,
             waitQueueTimeoutMS=5000,
-            maxPoolSize=100,
-            minPoolSize=0,
+            maxPoolSize=20,
+            minPoolSize=1,
         )
         self.db = self.client[DB_NAME]
 
