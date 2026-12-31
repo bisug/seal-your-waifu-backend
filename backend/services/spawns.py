@@ -240,6 +240,18 @@ async def get_active_user_count(chat_id: int) -> int:
         return 1
 
 
+async def get_target_spawn_frequency(chat_id: int):
+    active_count = await get_active_user_count(chat_id)
+    if active_count >= 6:
+        base_freq = 40
+    elif active_count >= 3:
+        base_freq = 60
+    else:
+        freq = await get_chat_frequency(chat_id)
+        base_freq = min(freq, 80) if freq is not None else 80
+    return max(1, base_freq), active_count
+
+
 async def set_active_spawn(
     chat_id: int,
     character: dict[str, Any],

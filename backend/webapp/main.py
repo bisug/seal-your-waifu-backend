@@ -31,8 +31,8 @@ from core.worker import (
 )
 from database import seal_db
 from runner import start_bots, stop_bots
-from webapp.api import router as api_router
 from webapp.errors import error_response
+from webapp.routes import router as api_router
 from webapp.ws import router as ws_router
 
 LOGGER = get_logger(__name__)
