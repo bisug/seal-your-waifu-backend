@@ -1,0 +1,62 @@
+"""BotCommand descriptions pushed via set_bot_commands (one frozendict per bot)."""
+
+GAMEBOT_CMDS = frozendict(
+    {
+        "start": "Start the GameBot",
+        "nguess": "Guess character name",
+        "quiz": "Anime trivia quiz",
+        "scramble": "Unscramble name",
+        "top": "Global game stats",
+        "stats": "GameBot totals",
+        "help": "How to play",
+    }
+)
+
+MAINBOT_CMDS = frozendict(
+    {
+        "start": "Start the bot",
+        "help": "Show help menu",
+        "profile": "Collector profile",
+        "balance": "Check Coins",
+        "harem": "Your collection",
+        "pokedex": "Look up a Pokémon",
+        "shop": "Open the shop",
+        "top": "Global leaderboard",
+        "daily": "Daily reward",
+        "weekly": "Weekly reward",
+        "bet": "Coin flip game",
+        "pay": "Pay a user",
+        "sell": "Sell characters",
+        "trade": "Trade characters",
+        "gift": "Gift a character",
+        "transfer": "Transfer full harem",
+        "propose": "Propose to a user",
+        "referrals": "Invite friends",
+        "battle": "Start a PvP duel",
+        "pass": "Battle Pass progress",
+        "paysupport": "Payment support",
+        "terms": "Purchase terms",
+        "privacy": "Privacy policy",
+        "delete": "Erase your data",
+        "dmca": "Report copyright",
+        "quests": "Active quests",
+        "level": "Check your level",
+        "achievements": "View milestones",
+        "hunt": "Hunt for eggs",
+        "eggs": "View your eggs",
+        "hatch": "Hatch char eggs",
+        "search": "Find a character",
+        "fav": "Set favorite",
+        "animes": "List available anime",
+        "sani": "Search by anime",
+        "redeem": "Redeem waifugen code",
+        "ping": "Check bot status",
+        "stats": "Bot statistics",
+        "ctop": "Chat leaderboard",
+        "mtop": "Rich leaderboard",
+        "webapp": "Open Mini-App",
+        "check": "Look up a character by ID",
+        "messagecount": "Your chat activity",
+        "seal": "Guess a spawned character's name",
+    }
+)

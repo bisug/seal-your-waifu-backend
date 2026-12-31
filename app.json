@@ -1,0 +1,122 @@
+{
+  "name": "Seal-Bot",
+  "description": "Production Telegram character-collection bot with a secondary game bot, FastAPI backend, and React Telegram Mini App.",
+  "keywords": ["telegram", "bot", "fastapi", "mongodb", "cachetools", "mini-app"],
+  "website": "https://t.me/SealYourWaifuBot",
+  "repository": "https://github.com/bisug/seal-your-waifu-bot",
+  "logo": "https://raw.githubusercontent.com/bisug/seal-your-waifu-bot/main/frontend/public/favicon.svg",
+  "stack": "heroku-26",
+  "env": {
+    "TOKEN": {
+      "description": "Main Telegram bot token from BotFather.",
+      "required": true
+    },
+    "SUB_TOKEN": {
+      "description": "Secondary GameBot token from BotFather.",
+      "required": true
+    },
+    "API_ID": {
+      "description": "Telegram API ID from my.telegram.org.",
+      "required": true
+    },
+    "API_HASH": {
+      "description": "Telegram API hash from my.telegram.org.",
+      "required": true
+    },
+    "MONGO_URL": {
+      "description": "MongoDB connection string (Atlas).",
+      "required": true
+    },
+    "WEB_APP_URL": {
+      "description": "Public HTTPS origin of the Mini App, e.g. https://your-mini-app.vercel.app.",
+      "required": true
+    },
+    "OWNER_ID": {
+      "description": "Primary owner Telegram user ID.",
+      "required": true
+    },
+    "SUDO_USERS": {
+      "description": "Comma-separated startup moderator Telegram user IDs.",
+      "required": false
+    },
+    "MAIN_GROUP_ID": {
+      "description": "Main community/group ID used by logs and giveaway notifications.",
+      "required": false
+    },
+    "GALLERY_CHANNEL_ID": {
+      "description": "Channel where uploaded character media is posted or edited.",
+      "required": false
+    },
+    "LOG_GROUP_ID": {
+      "description": "Review/log group for startup reports and update proposals.",
+      "required": false
+    },
+    "SUPPORT_CHAT": {
+      "description": "Support chat username used in buttons and starter checks.",
+      "required": false
+    },
+    "UPDATE_CHAT": {
+      "description": "Update channel username used in buttons and starter checks.",
+      "required": false
+    },
+    "PHOTO_URL": {
+      "description": "Comma-separated fallback/start image URLs.",
+      "required": false
+    },
+    "IMGBB_API_KEY": {
+      "description": "Optional ImgBB key for the upload fallback path.",
+      "required": false
+    },
+    "CATBOX_UPLOAD_URL": {
+      "description": "Catbox upload endpoint.",
+      "value": "https://catbox.moe/user/api.php",
+      "required": false
+    },
+    "IMGBB_UPLOAD_URL": {
+      "description": "ImgBB upload endpoint.",
+      "value": "https://api.imgbb.com/1/upload",
+      "required": false
+    },
+    "UPLOAD_TIMEOUT_SECONDS": {
+      "description": "Timeout for image host requests.",
+      "value": "60",
+      "required": false
+    },
+    "UPLOAD_MAX_SIZE_MB": {
+      "description": "Maximum accepted upload size in megabytes.",
+      "value": "10",
+      "required": false
+    },
+    "MINI_APP_SHORT_NAME": {
+      "description": "BotFather Mini App short name.",
+      "value": "app",
+      "required": false
+    },
+    "API_VERSION_PREFIX": {
+      "description": "API path prefix.",
+      "value": "v1_7b82",
+      "required": false
+    },
+    "LOG_LEVEL": {
+      "description": "DEBUG, INFO, WARNING, ERROR, or CRITICAL.",
+      "value": "INFO",
+      "required": false
+    },
+    "LOG_FORMAT": {
+      "description": "text or json. Use json for centralized logging.",
+      "value": "json",
+      "required": false
+    },
+    "LOG_FILE_ENABLED": {
+      "description": "Write rotating file logs in addition to stdout. Keep false in containers.",
+      "value": "false",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# Heroku slug ignore list.
+#
+# Heroku applies this file on the heroku-26 buildpack deploy. Keep the root
+# pyproject.toml, uv.lock, .python-version, Procfile, and their backend targets
+# included — the build needs them.
+#
+# Patterns below are relative to the repo root (where Heroku reads this file).
+
+# Frontend is deployed separately (Netlify/Vercel/Cloudflare) — not needed in the slug.
+frontend/
+
+# Documentation and licenses.
+docs/
+README.md
+LICENSE
+
+# Backend dev/test artifacts (runtime only needs the package + config).
+backend/tests/
+backend/compose.yaml
+backend/.pytest_cache/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/*.env
+backend/*.session
+backend/*.log
+
+# Editor / OS junk.
+.vscode/
+.idea/
+.claude/
+.git/
+*.md
