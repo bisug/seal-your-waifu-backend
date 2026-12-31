@@ -3,8 +3,8 @@
   "description": "Production Telegram character-collection bot with a secondary game bot, FastAPI backend, and React Telegram Mini App.",
   "keywords": ["telegram", "bot", "fastapi", "mongodb", "cachetools", "mini-app"],
   "website": "https://t.me/SealYourWaifuBot",
-  "repository": "https://github.com/bisug/seal-your-waifu-bot",
-  "logo": "https://raw.githubusercontent.com/bisug/seal-your-waifu-bot/main/frontend/public/favicon.svg",
+  "repository": "https://github.com/bisug/seal-your-waifu-backend",
+  "logo": "https://raw.githubusercontent.com/bisug/seal-your-waifu-frontend/main/public/favicon.svg",
   "stack": "heroku-26",
   "env": {
     "TOKEN": {

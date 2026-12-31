@@ -53,7 +53,7 @@ git push heroku main
 Procfile:
 
 ```text
-web: cd backend && uvicorn backend.webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header
+web: cd backend && uvicorn webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header
 ```
 
 ## 4. Verify

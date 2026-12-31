@@ -1,4 +1,4 @@
-# Seal Your Waifu Backend
+﻿# Seal Your Waifu Backend
 
 Backend for Seal Your Waifu: Telegram main bot + GameBot, FastAPI API, MongoDB, and Mini App auth/WebSocket endpoints.
 
@@ -6,7 +6,7 @@ Frontend repo: https://github.com/bisug/seal-your-waifu-frontend
 
 ## Stack
 
-- Python 3.15+
+- Python 3.15.2+
 - FastAPI + Uvicorn
 - Pyrogram (Telegram bots)
 - MongoDB
@@ -28,7 +28,7 @@ docs/deployment/         # deployment notes
 
 ## Requirements
 
-- Python 3.15+
+- Python 3.15.2+
 - [uv](https://docs.astral.sh/uv/)
 - MongoDB connection string
 - Telegram bot tokens / API credentials
@@ -58,14 +58,14 @@ API + both bots:
 
 ```bash
 cd backend
-uv run uvicorn backend.webapp.main:app --host 0.0.0.0 --port 8000 --workers 1
+uv run uvicorn webapp.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
 Bots only:
 
 ```bash
 cd backend
-uv run python -m backend
+uv run python __main__.py
 ```
 
 Important: run exactly **1** ASGI worker per bot token. Multiple workers can start duplicate Telegram clients.
@@ -75,6 +75,7 @@ Important: run exactly **1** ASGI worker per bot token. Multiple workers can sta
 ```bash
 cd backend
 uv run ruff check .
+uv run ruff format --check .
 uv run pytest -q
 ```
 
@@ -90,7 +91,7 @@ Target app: `pumpkinpie`.
 Procfile:
 
 ```text
-web: cd backend && uvicorn backend.webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header
+web: cd backend && uvicorn webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header
 ```
 
 Deploy notes: [docs/deployment/heroku.md](docs/deployment/heroku.md)
@@ -114,3 +115,4 @@ Current API prefix: `v1_7b82`.
 - `/readyz` is a minimal readiness signal; details are logged server-side.
 - Run one worker only.
 - Rotate any credential that was ever exposed.
+

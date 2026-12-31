@@ -26,6 +26,7 @@ dependencies = [
     # Performance
     "uvloop>=0.23.0; platform_system != 'Windows'",
     "pydantic-settings>=2.16.2",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]
@@ -45,6 +46,7 @@ required-version = ">=0.17.4"
 line-length = 100
 target-version = "py315"
 indent-width = 4
+src = ["backend"]
 
 [tool.ruff.lint]
 extend-select = [
@@ -83,6 +85,9 @@ ignore = [
 ]
 dummy-variable-rgx = "^(?:_|__)$"
 
+[tool.ruff.lint.isort]
+known-first-party = ["bots", "config", "core", "database", "gamebot", "modules", "runner", "runtime", "scripts", "services", "webapp"]
+
 [tool.ruff.lint.per-file-ignores]
 "backend/core/cache.py" = ["PERF401"]
 
@@ -91,6 +96,7 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["backend", "."]
+testpaths = ["backend/tests", "tests"]
 asyncio_default_fixture_loop_scope = "function"
 

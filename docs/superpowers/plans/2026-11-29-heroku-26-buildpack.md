@@ -15,7 +15,7 @@
 - Heroku uv build runs `uv sync --locked --no-default-groups` from the repository root.
 - Root manifests must stay at root; only their content source changes.
 - `.python-version` content stays exactly `3.15.2`.
-- `Procfile` web command stays exactly `cd backend && uvicorn backend.webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header`.
+- `Procfile` web command stays exactly `cd backend && uvicorn webapp.main:app --host 0.0.0.0 --port $PORT --workers 1 --loop uvloop --http httptools --no-server-header --no-date-header`.
 - No source move, no new buildpack, no Docker/Render/Railway/Koyeb/frontend changes.
 
 ## Review Focus

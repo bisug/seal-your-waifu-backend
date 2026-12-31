@@ -60,7 +60,7 @@ configuration to maintain. Larger surface than the problem warrants.
   changes.
 - `.python-version` stays at `3.15.2`. Heroku's buildpack lists Python 3.15.2 as the
   latest 3.15 patch, and the repo pins the same version in CI and Docker.
-- `Procfile` stays as-is: `cd backend && uvicorn backend.webapp.main:app ...`.
+- `Procfile` stays as-is: `cd backend && uvicorn webapp.main:app ...`.
 
 ## Non-goals
 
