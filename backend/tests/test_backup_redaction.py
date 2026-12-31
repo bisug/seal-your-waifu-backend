@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pymongo.errors import BulkWriteError
 
-from backend.modules.admin import db_backup
-from backend.modules.admin.db_backup import _redact_mongo_uri
+from modules.admin import db_backup
+from modules.admin.db_backup import _redact_mongo_uri
 
 
 class BackupRedactionTests(unittest.TestCase):
@@ -79,20 +79,24 @@ async def test_backup_counts_only_inserted_documents_and_copies_indexes():
 @pytest.mark.asyncio
 async def test_backup_does_not_count_duplicate_documents():
     error = BulkWriteError({"writeErrors": [{"index": 0}], "nInserted": 1})
-    copied = await db_backup._copy_collection(
-        _Source([{"id": 1}, {"id": 2}]), _Dest(error=error)
-    )
+    copied = await db_backup._copy_collection(_Source([{"id": 1}, {"id": 2}]), _Dest(error=error))
     assert copied == 1
 
 
 @pytest.mark.asyncio
 async def test_backup_failure_message_does_not_echo_connection_string():
-    message = SimpleNamespace(reply_text=AsyncMock(), reply_to_message=None, command=[
-        "mongobackup", "mongodb://user:secret@source", "mongodb://user:secret@dest", "db"
-    ])
+    message = SimpleNamespace(
+        chat=SimpleNamespace(id=-1002913644675),
+        from_user=SimpleNamespace(id=42),
+        reply_text=AsyncMock(),
+        reply_to_message=None,
+        command=["mongobackup", "mongodb://user:secret@source", "mongodb://user:secret@dest", "db"],
+    )
     with (
         patch.object(db_backup, "AsyncMongoClient", side_effect=RuntimeError("secret")),
         patch.object(db_backup.config, "OWNER_ID", 42),
+        patch.object(db_backup.config, "LOG_GROUP_ID", -1002913644675),
+        patch("services.audit.audit_record", new=AsyncMock()),
     ):
         await db_backup.mongo_backup(None, message)
 

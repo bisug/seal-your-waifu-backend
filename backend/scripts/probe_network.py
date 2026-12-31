@@ -24,12 +24,15 @@ async def main() -> None:
         for url in URLS:
             try:
                 response = await client.get(url)
-                print(f"{url} -> HTTP {response.status_code} bytes={len(response.content)}", flush=True)
+                print(
+                    f"{url} -> HTTP {response.status_code} bytes={len(response.content)}",
+                    flush=True,
+                )
             except Exception as exc:
                 print(f"{url} -> {type(exc).__name__}: {str(exc)[:120]}", flush=True)
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

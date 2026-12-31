@@ -3,15 +3,13 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.services import spawns
+from services import spawns
 
 
 @pytest.mark.asyncio
 async def test_pending_increments_leave_count_to_cache_flush():
     spawns._pending_increments.clear()
-    with patch.object(
-        spawns.message_counts_collection, "bulk_write", AsyncMock()
-    ) as bulk_write:
+    with patch.object(spawns.message_counts_collection, "bulk_write", AsyncMock()) as bulk_write:
         spawns._record_pending_increment(123, 7)
         await spawns.flush_pending_message_increments()
 

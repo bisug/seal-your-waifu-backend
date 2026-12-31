@@ -33,11 +33,7 @@ async def _copy_indexes(source, target) -> int:
         if index.get("name") == "_id_":
             continue
         keys = list(index["key"].items())
-        options = {
-            key: value
-            for key, value in index.items()
-            if key not in {"key", "v", "ns"}
-        }
+        options = {key: value for key, value in index.items() if key not in {"key", "v", "ns"}}
         await target.create_index(keys, **options)
         created += 1
     return created
@@ -71,8 +67,8 @@ async def _strip_legacy_rarity(new_db) -> None:
 
 
 async def main() -> None:
-    from backend.database import seal_db
-    from backend.database.connection import DB_NAME, LEGACY_DB_NAME
+    from database import seal_db
+    from database.connection import DB_NAME, LEGACY_DB_NAME
 
     await seal_db.ping()
     client = seal_db.client
@@ -121,6 +117,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

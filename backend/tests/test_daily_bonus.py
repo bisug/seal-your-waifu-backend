@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import backend.modules.info.start as start_mod
+import modules.info.start as start_mod
 
 
 class _UpdateResult:

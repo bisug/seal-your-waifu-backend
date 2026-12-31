@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.modules.admin import giveaway
+from modules.admin import giveaway
 
 
 @pytest.mark.asyncio

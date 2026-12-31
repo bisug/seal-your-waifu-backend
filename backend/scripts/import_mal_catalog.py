@@ -25,7 +25,7 @@ async def _max_existing_id(collection) -> int:
     async for doc in collection.find({"numeric_id": {"$exists": True}}, {"numeric_id": 1}):
         try:
             max_id = max(max_id, int(doc["numeric_id"]))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
     return max_id
 
@@ -78,8 +78,8 @@ def _collect_mal_characters(catalog_docs: list[dict]) -> dict[str, dict]:
 
 
 async def import_mal_catalog(*, dry_run: bool = False) -> dict:
-    from backend.database import collection, seal_db, sequence_collection
-    from backend.services.waifu import MAL_SOURCE, active_character_filter
+    from database import collection, seal_db, sequence_collection
+    from services.waifu import MAL_SOURCE, active_character_filter
 
     db = seal_db.db
     mal_catalog = db["mal_catalog"]
@@ -92,9 +92,7 @@ async def import_mal_catalog(*, dry_run: bool = False) -> dict:
     mal_characters = _collect_mal_characters(catalog_docs)
     existing_mal_ids = {
         str(document["mal_id"])
-        async for document in collection.find(
-            {"mal_id": {"$exists": True}}, {"mal_id": 1}
-        )
+        async for document in collection.find({"mal_id": {"$exists": True}}, {"mal_id": 1})
     }
     new_entries = [
         (mal_id, entry)
@@ -136,20 +134,14 @@ async def import_mal_catalog(*, dry_run: bool = False) -> dict:
             "source": MAL_SOURCE,
             "imported_at": now,
         }
-        operations.append(
-            UpdateOne({"mal_id": mal_id}, {"$setOnInsert": document}, upsert=True)
-        )
+        operations.append(UpdateOne({"mal_id": mal_id}, {"$setOnInsert": document}, upsert=True))
 
     inserted = 0
     for start in range(0, len(operations), BATCH_SIZE):
-        result = await collection.bulk_write(
-            operations[start : start + BATCH_SIZE], ordered=False
-        )
+        result = await collection.bulk_write(operations[start : start + BATCH_SIZE], ordered=False)
         inserted += int(result.upserted_count)
 
-    await collection.update_many(
-        {"source": {"$ne": MAL_SOURCE}}, {"$set": {"retired": True}}
-    )
+    await collection.update_many({"source": {"$ne": MAL_SOURCE}}, {"$set": {"retired": True}})
 
     report["inserted"] = inserted
     report["legacy_after"] = await collection.count_documents({"source": {"$ne": MAL_SOURCE}})
@@ -172,6 +164,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

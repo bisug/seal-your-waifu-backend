@@ -156,9 +156,7 @@ async def _store_anime_ids(catalog, anime_ids: set[int], *, source: str) -> int:
 async def discover_from_sitemap(client, catalog) -> None:
     index_xml = await _get_text(client, SITEMAP_INDEX_URL)
     sitemap_urls = [
-        url
-        for url in re.findall(r"<loc>([^<]+)</loc>", index_xml)
-        if "/sitemap/anime-" in url
+        url for url in re.findall(r"<loc>([^<]+)</loc>", index_xml) if "/sitemap/anime-" in url
     ]
     if not sitemap_urls:
         raise MalError("No anime sitemap found.")
@@ -181,10 +179,7 @@ async def discover_recent_seasons(client, catalog) -> None:
                 text = await _get_text(client, url)
             except MalNotFound:
                 continue
-            anime_ids = {
-                int(match.group(1))
-                for match in re.finditer(r"/anime/(\d+)/", text)
-            }
+            anime_ids = {int(match.group(1)) for match in re.finditer(r"/anime/(\d+)/", text)}
             added = await _store_anime_ids(catalog, anime_ids, source=f"season:{year}:{season}")
             if anime_ids:
                 print(
@@ -258,7 +253,7 @@ async def main() -> None:
     parser.add_argument("--discover-only", action="store_true")
     args = parser.parse_args()
 
-    from backend.database import seal_db
+    from database import seal_db
 
     await seal_db.ping()
     catalog = seal_db.db["mal_catalog"]
@@ -284,6 +279,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

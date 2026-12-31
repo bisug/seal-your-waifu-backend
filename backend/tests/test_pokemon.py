@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import backend.services.pokemon as poke
+import services.pokemon as poke
 
 
 class _UpdateResult:

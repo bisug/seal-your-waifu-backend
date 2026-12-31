@@ -3,10 +3,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pydantic import ValidationError
 
-from backend.webapp.routes import progression
-from backend.webapp.routes.auth import SecureInitRequest
-from backend.webapp.routes.shop import get_pokemon_catalog, get_shop_characters
-from backend.webapp.routes.shop import router as shop_router
+from webapp.routes import progression
+from webapp.routes.auth import SecureInitRequest
+from webapp.routes.shop import get_pokemon_catalog, get_shop_characters
+from webapp.routes.shop import router as shop_router
 
 
 def test_secure_init_payload_rejects_unknown_fields():
@@ -36,7 +36,7 @@ def test_shop_characters_response_drops_mongo_object_id():
     }
     user = {"id": 1, "characters": []}
     with patch(
-        "backend.webapp.routes.shop.get_daily_shop_characters",
+        "webapp.routes.shop.get_daily_shop_characters",
         new=AsyncMock(return_value=[character]),
     ):
         response = __import__("asyncio").run(get_shop_characters(user))
@@ -73,9 +73,7 @@ def test_pokemon_detail_returns_evolution_context_for_owned_partner():
         return MagicMock(to_list=AsyncMock(return_value=rows))
 
     with (
-        patch.object(
-            progression, "get_catalog_pokemon", new=AsyncMock(return_value=catalog)
-        ),
+        patch.object(progression, "get_catalog_pokemon", new=AsyncMock(return_value=catalog)),
         patch.object(progression, "pokemon_catalog_collection") as catalog_collection,
         patch.object(progression, "user_collection") as users,
     ):

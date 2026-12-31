@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.modules.economy import daily
+from modules.economy import daily
 
 
 def test_claim_time_accepts_old_dates_and_new_stamps():

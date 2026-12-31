@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from backend.webapp import main as web_main
-from backend.webapp import ws
-from backend.webapp.routes import progression, social
+from webapp import main as web_main
+from webapp import ws
+from webapp.routes import progression, social
 
 
 class _Cursor:

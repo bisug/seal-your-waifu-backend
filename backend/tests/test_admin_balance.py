@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.modules.admin import balance_admin
+from modules.admin import balance_admin
 
 
 def _query(action: str = "take") -> SimpleNamespace:
@@ -51,7 +51,7 @@ async def test_take_coin_uses_atomic_guard_on_success():
             "find_one",
             AsyncMock(return_value={"balance": 50, "first_name": "Fan"}),
         ),
-        patch("backend.services.audit.audit_record", AsyncMock()),
+        patch("services.audit.audit_record", AsyncMock()),
     ):
         await balance_admin.admin_coin_callback(None, query)
 

@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pyrogram import types
 
-from backend.modules.collection import harem as harem_mod
-from backend.modules.info import leaderboard as lb_mod
+from modules.collection import harem as harem_mod
+from modules.info import leaderboard as lb_mod
 
 
 def _user(user_id=101, first_name="Player", pass_type="free", value=10):
@@ -38,7 +38,7 @@ def test_build_leaderboard_rich_html_empty_users_returns_none():
 
 
 def test_format_metric_value_level():
-    from backend.services.progression import get_level_from_xp
+    from services.progression import get_level_from_xp
 
     assert lb_mod._format_metric_value("level", 500) == f"Lvl {get_level_from_xp(500)}"
     assert lb_mod._format_metric_value("shards", 1234) == "1,234 🪙"

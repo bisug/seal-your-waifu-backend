@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services import global_bans
+from services import global_bans
 
 
 @pytest.mark.asyncio

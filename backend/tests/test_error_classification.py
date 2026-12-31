@@ -1,6 +1,6 @@
 from pyrogram import errors
 
-from backend.core.constants import PERMISSION_DENIED_ERRORS
+from core.constants import PERMISSION_DENIED_ERRORS
 
 
 def test_permission_denied_tuple_covers_write_denials():

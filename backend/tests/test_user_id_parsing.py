@@ -1,6 +1,6 @@
-from backend.core.utils import normalize_user_id, parse_user_id
-from backend.services.global_bans import _normalize_id
-from backend.services.roles import _coerce_user_id
+from core.utils import normalize_user_id, parse_user_id
+from services.global_bans import _normalize_id
+from services.roles import _coerce_user_id
 
 
 def test_parse_user_id_returns_none_for_invalid_values():

@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException
 
-from backend.webapp import telegram_oidc as oidc
-from backend.webapp.routes import auth as route_auth
+from webapp import telegram_oidc as oidc
+from webapp.routes import auth as route_auth
 
 # Signed with a throwaway RSA key; exp is year 2100.
 JWK = {

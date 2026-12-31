@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException
 
-from backend.webapp import auth
-from backend.webapp.routes import auth as route_auth
+from webapp import auth
+from webapp.routes import auth as route_auth
 
 
 @pytest.mark.asyncio
@@ -35,7 +35,7 @@ def test_init_user_id_from_json():
 
 @pytest.mark.asyncio
 async def test_secure_init_rejects_replayed_login():
-    request = route_auth.SecureInitRequest(initData="auth_date=123&hash=abc&user={\"id\": 42}")
+    request = route_auth.SecureInitRequest(initData='auth_date=123&hash=abc&user={"id": 42}')
     with (
         patch.object(route_auth, "validate_init_data", return_value={"id": 42}),
         patch.object(route_auth, "consume_init_nonce", AsyncMock(return_value=False)),

@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pyrogram import types
 
-from backend.modules.info import profile as profile_mod
+from modules.info import profile as profile_mod
 
 SAMPLE = {
     "user_id": 42,
@@ -83,8 +83,8 @@ def _handler_patches(message):
         patch.object(profile_mod.config, "RICH_MESSAGES", True),
         patch.object(profile_mod.config, "PHOTO_URL", ["https://example.com/a.jpg"]),
         patch.object(profile_mod.config, "WEB_APP_URL", ""),
-        patch("backend.core.utils._is_duplicate_update", AsyncMock(return_value=False)),
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils._is_duplicate_update", AsyncMock(return_value=False)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
     ]
     return patches, reply_media
 

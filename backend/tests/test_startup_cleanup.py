@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend import runner
+import runner
 
 
 @pytest.mark.asyncio
@@ -24,10 +24,10 @@ async def test_game_bot_failure_keeps_main_bot_running():
 @pytest.mark.asyncio
 async def test_startup_failure_cleanup_keeps_shared_connections_open():
     with (
-        patch("backend.core.resources.stop_resource_monitor", AsyncMock()) as stop_monitor,
-        patch("backend.core.tasks.cancel_background_tasks", AsyncMock()) as cancel_tasks,
+        patch("core.resources.stop_resource_monitor", AsyncMock()) as stop_monitor,
+        patch("core.tasks.cancel_background_tasks", AsyncMock()) as cancel_tasks,
         patch.object(runner, "_stop_started_bots", AsyncMock()) as stop_bots,
-        patch("backend.database.close_connections", AsyncMock()) as close_connections,
+        patch("database.close_connections", AsyncMock()) as close_connections,
     ):
         await runner._cleanup_startup_failure(["bot"])
 

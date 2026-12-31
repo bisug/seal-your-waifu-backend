@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from backend.modules.admin import broadcast
+from modules.admin import broadcast
 
 
 @pytest.mark.asyncio

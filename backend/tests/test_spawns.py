@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services import spawns
+from services import spawns
 
 
 @pytest.mark.asyncio
@@ -147,9 +147,7 @@ async def test_send_character_never_reuses_recent_character():
     with (
         patch.object(spawns, "get_chat_state", AsyncMock(return_value={})),
         patch.object(spawns, "_get_recent_spawn_ids", AsyncMock(return_value=["a"])),
-        patch.object(
-            spawns, "sample_characters", AsyncMock(return_value=[characters[1]])
-        ),
+        patch.object(spawns, "sample_characters", AsyncMock(return_value=[characters[1]])),
         patch.object(spawns, "get_client", return_value=client),
         patch.object(spawns, "set_active_spawn", AsyncMock()),
         patch.object(spawns, "_record_recent_spawn", AsyncMock()),
@@ -415,7 +413,7 @@ async def test_send_character_skips_when_no_images():
 
 
 def test_normalize_character_doc_resolves_all_image_aliases():
-    from backend.services.waifu import normalize_character_doc
+    from services.waifu import normalize_character_doc
 
     doc_img_url = normalize_character_doc({"id": "1", "img_url": "https://img.cdn/1.jpg"})
     assert doc_img_url["img_url"] == "https://img.cdn/1.jpg"
@@ -434,4 +432,3 @@ def test_normalize_character_doc_resolves_all_image_aliases():
 
     doc_none = normalize_character_doc({"id": "6"})
     assert "img_url" not in doc_none
-

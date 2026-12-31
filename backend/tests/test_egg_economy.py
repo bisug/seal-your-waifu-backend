@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.core.constants import EGG_TIERS
-from backend.services.eggs import (
+from core.constants import EGG_TIERS
+from services.eggs import (
     _NEXT_EGG_TIER,
     EGG_PURIFY_PRICES,
     EGG_SELL_PRICES,
@@ -92,7 +92,7 @@ def test_immutable_lookup_tables_are_frozen():
 
 @pytest.mark.asyncio
 async def test_fusion_ignores_corrupted_and_legacy_tiered_eggs():
-    from backend.modules.economy import hunt as hunt_mod
+    from modules.economy import hunt as hunt_mod
 
     eggs = [
         {"id": "corrupt", "tier": "gold", "status": "fresh", "is_corrupted": True},

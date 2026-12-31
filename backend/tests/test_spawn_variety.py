@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pymongo.errors import DuplicateKeyError
 
-from backend.services import waifu
-from backend.services.waifu import sample_character
+from services import waifu
+from services.waifu import sample_character
 
 
 def test_premium_filters():
@@ -70,9 +70,7 @@ async def test_sample_character_retries_without_exclusions_when_exhausted():
     with (
         patch.object(waifu, "_get_recent_reward_ids", AsyncMock(return_value=["c0"])),
         patch.object(waifu, "_record_recent_reward", AsyncMock()),
-        patch.object(
-            waifu, "sample_characters", AsyncMock(side_effect=[[], [pick]])
-        ) as sample,
+        patch.object(waifu, "sample_characters", AsyncMock(side_effect=[[], [pick]])) as sample,
     ):
         result = await sample_character(user_id=42)
 
@@ -173,12 +171,12 @@ def _catalog_stub(count: int | Exception):
 @pytest.mark.asyncio
 async def test_startup_guard_reports_empty_pokemon_catalog(caplog):
     """An empty catalog must be reported loudly, not silently tolerated."""
-    import backend.database as database
-    from backend import runner
+    import database as database
+    import runner
 
     status: dict = {}
     with patch.object(database, "pokemon_catalog_collection", _catalog_stub(0)):
-        with caplog.at_level("ERROR", logger="backend.runner"):
+        with caplog.at_level("ERROR", logger="runner"):
             await runner._verify_pokemon_catalog(status)
 
     assert status["pokemon_catalog"] == "loaded:0"
@@ -187,12 +185,12 @@ async def test_startup_guard_reports_empty_pokemon_catalog(caplog):
 
 @pytest.mark.asyncio
 async def test_startup_guard_reports_populated_catalog(caplog):
-    import backend.database as database
-    from backend import runner
+    import database as database
+    import runner
 
     status: dict = {}
     with patch.object(database, "pokemon_catalog_collection", _catalog_stub(1025)):
-        with caplog.at_level("INFO", logger="backend.runner"):
+        with caplog.at_level("INFO", logger="runner"):
             await runner._verify_pokemon_catalog(status)
 
     assert status["pokemon_catalog"] == "loaded:1025"
@@ -202,8 +200,8 @@ async def test_startup_guard_reports_populated_catalog(caplog):
 @pytest.mark.asyncio
 async def test_startup_guard_never_raises_when_count_fails():
     """A DB error here must not stop the bots from booting."""
-    import backend.database as database
-    from backend import runner
+    import database as database
+    import runner
 
     status: dict = {}
     with patch.object(database, "pokemon_catalog_collection", _catalog_stub(RuntimeError("boom"))):
@@ -213,7 +211,7 @@ async def test_startup_guard_never_raises_when_count_fails():
 
 
 def test_startup_report_lists_pokemon_catalog():
-    from backend.core.startup import _format_startup_status
+    from core.startup import _format_startup_status
 
     lines = _format_startup_status({"pokemon_catalog": "loaded:0"})
     assert any("Pokémon" in line and "loaded:0" in line for line in lines)

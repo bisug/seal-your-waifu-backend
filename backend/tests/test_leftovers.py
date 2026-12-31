@@ -3,9 +3,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.core import utils as core_utils
-from backend.modules.admin import giveaway
-from backend.webapp import auth
+from core import utils as core_utils
+from modules.admin import giveaway
+from webapp import auth
 
 
 class _Cursor:

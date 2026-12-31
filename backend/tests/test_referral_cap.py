@@ -1,8 +1,8 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-import backend.services.balance as balance_mod
-import backend.services.referrals as referrals_mod
+import services.balance as balance_mod
+import services.referrals as referrals_mod
 
 
 class _UpdateResult:

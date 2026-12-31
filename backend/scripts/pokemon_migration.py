@@ -3,11 +3,11 @@ import sys
 
 sys.path.insert(0, ".")
 
-from backend.services.pokemon import STARTER_DEXES, grant_pokemon, set_active_pokemon
+from services.pokemon import STARTER_DEXES, grant_pokemon, set_active_pokemon
 
 
 async def main() -> None:
-    from backend.database import seal_db, user_collection
+    from database import seal_db, user_collection
 
     await seal_db.ping()
     db = seal_db.db
@@ -73,6 +73,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

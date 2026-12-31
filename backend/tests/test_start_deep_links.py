@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.modules.info.start import _handle_deep_link
+from modules.info.start import _handle_deep_link
 
 
 class DeepLinkMessage:
@@ -14,9 +14,9 @@ class DeepLinkMessage:
 @pytest.mark.parametrize("param", ["terms", "privacy", "dmca"])
 async def test_legal_deep_links_import_their_actual_handlers(param: str):
     with (
-        patch("backend.modules.progression.battlepass.terms_cmd", new=AsyncMock()) as terms,
-        patch("backend.modules.info.privacy.privacy_command", new=AsyncMock()) as privacy,
-        patch("backend.modules.info.dmca.dmca_command", new=AsyncMock()) as dmca,
+        patch("modules.progression.battlepass.terms_cmd", new=AsyncMock()) as terms,
+        patch("modules.info.privacy.privacy_command", new=AsyncMock()) as privacy,
+        patch("modules.info.dmca.dmca_command", new=AsyncMock()) as dmca,
     ):
         handled = await _handle_deep_link(
             DeepLinkMessage(["start", param]), param, is_new_user=False

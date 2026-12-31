@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.modules.economy import balance, transfer
+from modules.economy import balance, transfer
 
 
 class _AsyncContext:

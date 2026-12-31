@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi import HTTPException
 
-from backend.webapp.routes import progression
+from webapp.routes import progression
 
 _EGG_ID = "egg1"
 _CHARACTER = {"id": "c1", "name": "Test", "anime": "Test"}
@@ -24,7 +24,7 @@ async def _hatch(hatch_time, hatch_result):
     with (
         patch.object(progression, "user_collection", collection),
         patch(
-            "backend.modules.economy.hunt.process_egg_hatch",
+            "modules.economy.hunt.process_egg_hatch",
             AsyncMock(return_value=hatch_result),
         ) as process,
     ):
@@ -35,9 +35,7 @@ async def _hatch(hatch_time, hatch_result):
 @pytest.mark.parametrize(
     "hatch_time",
     [
-        lambda: (datetime.now(UTC) + timedelta(hours=2)).astimezone(
-            ZoneInfo("Asia/Kolkata")
-        ),
+        lambda: (datetime.now(UTC) + timedelta(hours=2)).astimezone(ZoneInfo("Asia/Kolkata")),
         lambda: (datetime.now(UTC) + timedelta(hours=2)).replace(tzinfo=None),
         lambda: (datetime.now(UTC) + timedelta(hours=2)).isoformat(),
         lambda: "not-a-date",

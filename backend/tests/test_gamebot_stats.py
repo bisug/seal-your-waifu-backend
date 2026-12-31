@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.gamebot import stats
+from gamebot import stats
 
 
 class _Cursor:

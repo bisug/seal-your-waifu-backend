@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.modules.admin import update_char
-from backend.services import uploads
+from modules.admin import update_char
+from services import uploads
 
 
 class _FakeStream:

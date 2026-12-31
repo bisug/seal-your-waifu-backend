@@ -1,4 +1,4 @@
-"""Regression tests for the uvloop integration (backend.core.event_loop)."""
+"""Regression tests for the uvloop integration (core.event_loop)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from backend.core import event_loop
+from core import event_loop
 
 
 def test_uvloop_available_matches_platform_and_install():

@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-import backend.services.waifu as waifu_mod
+import services.waifu as waifu_mod
 
 
 def _run_sample_claim(characters):

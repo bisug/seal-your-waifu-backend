@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.modules.economy import shop
+from modules.economy import shop
 
 
 class _AsyncContext:
@@ -100,3 +100,40 @@ async def test_bot_purchase_rolls_back_when_debit_fails():
     stock.assert_awaited_once()
     query.answer.assert_awaited_once()
     assert "failed" in query.answer.await_args.args[0].lower()
+
+
+class _BrokenTxSession:
+    async def start_transaction(self):
+        raise RuntimeError("Transaction numbers are only allowed on a replica set member or mongos")
+
+
+class _BrokenTxClient:
+    def start_session(self):
+        return _AsyncContext(_BrokenTxSession())
+
+
+@pytest.mark.asyncio
+async def test_bot_purchase_falls_back_without_transactions():
+    char = {"id": "c1", "name": "Hero", "anime": "A", "img_url": "x.jpg"}
+    query = _query()
+    with ExitStack() as stack:
+        _patches(stack, char)
+        stack.enter_context(patch.object(shop, "client", _BrokenTxClient()))
+        stock = stack.enter_context(
+            patch.object(
+                shop.collection, "update_one", AsyncMock(return_value=MagicMock(modified_count=1))
+            )
+        )
+        debit = stack.enter_context(
+            patch.object(
+                shop.user_collection,
+                "update_one",
+                AsyncMock(return_value=MagicMock(modified_count=1)),
+            )
+        )
+        await shop.buy_character(None, query)
+
+    # fallback path: no session
+    assert stock.await_args.kwargs.get("session") is None
+    assert debit.await_args.kwargs.get("session") is None
+    assert "Purchase Successful" in query.message.edit_caption.await_args.args[0]

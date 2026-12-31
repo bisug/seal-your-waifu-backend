@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from backend.core.memory import MemoryStore
+from core.memory import MemoryStore
 
 
 @pytest.mark.asyncio
@@ -77,7 +77,11 @@ async def test_sorted_set_operations():
     assert await store.zadd("z", {"a": 1, "b": 3, "c": 2}) == 3
     assert await store.zcard("z") == 3
     assert await store.zrevrank("z", "b") == 0
-    assert await store.zrevrange("z", 0, -1, withscores=True) == [("b", 3.0), ("c", 2.0), ("a", 1.0)]
+    assert await store.zrevrange("z", 0, -1, withscores=True) == [
+        ("b", 3.0),
+        ("c", 2.0),
+        ("a", 1.0),
+    ]
     assert await store.zrevrange("z", 0, 0) == ["b"]
     assert await store.zremrangebyrank("z", 0, -2) == 2
     assert await store.zcard("z") == 1

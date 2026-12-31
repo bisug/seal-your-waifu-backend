@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.gamebot import common
+from gamebot import common
 
 
 @pytest.mark.asyncio

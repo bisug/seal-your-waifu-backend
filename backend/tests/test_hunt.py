@@ -1,5 +1,5 @@
-from backend.modules.economy.hunt import _hunt_context, _roll_hunt_rewards
-from backend.services.pass_config import PASS_BENEFITS
+from modules.economy.hunt import _hunt_context, _roll_hunt_rewards
+from services.pass_config import PASS_BENEFITS
 
 
 def make_ctx():
@@ -18,8 +18,8 @@ def test_egg_ids_unique_across_rapid_hunts():
 
 def test_bonus_egg_rolls_at_full_luck():
 
-    from backend.core.constants import EGG_TIERS
-    from backend.services.eggs import roll_egg_tier
+    from core.constants import EGG_TIERS
+    from services.eggs import roll_egg_tier
 
     full = [EGG_TIERS[roll_egg_tier(0.764, 0)]["rank"] for _ in range(3000)]
     half = [EGG_TIERS[roll_egg_tier(0.382, 0)]["rank"] for _ in range(3000)]

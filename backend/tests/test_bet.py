@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import backend.modules.economy.bet as bet_mod
+import modules.economy.bet as bet_mod
 
 BALANCE = 1000
 STAKE = 500

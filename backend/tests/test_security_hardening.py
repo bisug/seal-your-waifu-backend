@@ -6,18 +6,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.bots.game import game_bot as _game_bot
-from backend.bots.main import app as _app
-from backend.services import roles as roles_mod
-from backend.services.audit import _sanitize_metadata, audit_record
+from bots.game import game_bot as _game_bot
+from bots.main import app as _app
+from services import roles as roles_mod
+from services.audit import _sanitize_metadata, audit_record
 
 _shared_loop = asyncio.new_event_loop()
 _app._loop = _shared_loop
 _game_bot._loop = _shared_loop
 
-from backend.modules.admin import eval as eval_mod
-from backend.modules.admin import update_char as uc_mod
-from backend.webapp.routes import progression as prog_mod
+from modules.admin import eval as eval_mod
+from modules.admin import update_char as uc_mod
+from webapp.routes import progression as prog_mod
 
 
 class FakeQuery:
@@ -66,7 +66,7 @@ async def test_update_callback_allows_staff():
             "get_character_by_id",
             new=AsyncMock(return_value={"message_id": None, "name": "New"}),
         ),
-        patch("backend.services.audit.audit_record", new=AsyncMock()) as mock_audit,
+        patch("services.audit.audit_record", new=AsyncMock()) as mock_audit,
     ):
         await uc_mod.update_callback_handler(None, query)
     coll.update_one.assert_awaited_once_with({"id": "1234"}, {"$set": {"name": "New"}})
@@ -84,8 +84,8 @@ async def test_eval_rejects_non_log_group_chat():
     message.reply_text = AsyncMock()
     with (
         patch.object(roles_mod.config, "LOG_GROUP_ID", -100999, create=True),
-        patch("backend.core.utils._is_duplicate_update", new=AsyncMock(return_value=False)),
-        patch("backend.services.audit.audit_record", new=AsyncMock()) as mock_audit,
+        patch("core.utils._is_duplicate_update", new=AsyncMock(return_value=False)),
+        patch("services.audit.audit_record", new=AsyncMock()) as mock_audit,
     ):
         await eval_mod.evaluate_or_execute(None, message)
     message.reply_text.assert_awaited_once()
@@ -140,7 +140,7 @@ class FakeSessions:
 @pytest.mark.asyncio
 async def test_get_user_id_from_token_keeps_absolute_expiry():
 
-    from backend.webapp import auth
+    from webapp import auth
 
     token = "legacy-token-abc"
     fake_cache = type("R", (), {})()
@@ -160,7 +160,7 @@ async def test_get_user_id_from_token_keeps_absolute_expiry():
 @pytest.mark.asyncio
 async def test_audit_record_persists_and_sanitizes_metadata():
 
-    with patch("backend.database.audit_collection", new=MagicMock()) as coll:
+    with patch("database.audit_collection", new=MagicMock()) as coll:
         coll.insert_one = AsyncMock()
         ok = await audit_record(
             actor_id=123,
@@ -182,7 +182,7 @@ async def test_audit_record_persists_and_sanitizes_metadata():
 @pytest.mark.asyncio
 async def test_audit_record_raises_without_db():
 
-    with patch("backend.database.audit_collection", new=MagicMock()) as coll:
+    with patch("database.audit_collection", new=MagicMock()) as coll:
         coll.insert_one = AsyncMock(side_effect=RuntimeError("db down"))
         with pytest.raises(RuntimeError, match="Audit log write failed"):
             await audit_record(actor_id=1, action="x", summary="y")
@@ -197,3 +197,25 @@ def test_is_sudo_or_owner_role_matrix():
     assert roles_mod.is_sudo_or_owner(roles_mod.config.OWNER_ID) is True
     assert roles_mod.is_sudo_or_owner(None) is False
     assert roles_mod.is_sudo_or_owner(999999999) is False
+
+
+@pytest.mark.asyncio
+async def test_get_current_user_fails_closed_when_gban_check_errors():
+    from fastapi import HTTPException
+    from fastapi.security import HTTPAuthorizationCredentials
+
+    from webapp import auth
+
+    creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials="tok")
+    with (
+        patch.object(auth, "get_user_id_from_token", new=AsyncMock(return_value="123")),
+        patch(
+            "services.global_bans.get_user_gban",
+            new=AsyncMock(side_effect=RuntimeError("db down")),
+        ),
+    ):
+        with pytest.raises(HTTPException) as exc:
+            await auth.get_current_user(creds)
+
+    assert exc.value.status_code == 503
+    assert exc.value.detail == "Authorization check unavailable"

@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from backend.modules.economy import shop
+from modules.economy import shop
 
 
 def test_shop_price_uses_role_discount():

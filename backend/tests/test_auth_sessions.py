@@ -1,7 +1,7 @@
 import time
 import unittest
 
-from backend.webapp import auth
+from webapp import auth
 
 
 class FakeCache:

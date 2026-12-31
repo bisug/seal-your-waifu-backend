@@ -38,10 +38,10 @@ def image_size(data: bytes) -> tuple[int, int] | None:
             if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
                 index += 2
                 continue
-            length = int.from_bytes(data[index + 2:index + 4], "big")
+            length = int.from_bytes(data[index + 2 : index + 4], "big")
             if marker in SOF_MARKERS:
-                height = int.from_bytes(data[index + 5:index + 7], "big")
-                width = int.from_bytes(data[index + 7:index + 9], "big")
+                height = int.from_bytes(data[index + 5 : index + 7], "big")
+                width = int.from_bytes(data[index + 7 : index + 9], "big")
                 return width, height
             index += 2 + length
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
@@ -63,7 +63,13 @@ def image_size(data: bytes) -> tuple[int, int] | None:
 async def fetch_curl(url: str) -> dict:
     """Fallback for hosts that throttle or reject httpx connections."""
     process = await asyncio.create_subprocess_exec(
-        "curl", "-sL", "--max-time", "45", "--max-filesize", str(MAX_BYTES), url,
+        "curl",
+        "-sL",
+        "--max-time",
+        "45",
+        "--max-filesize",
+        str(MAX_BYTES),
+        url,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
     )
@@ -125,7 +131,11 @@ async def main() -> None:
     async for doc in characters.find({}, {"id": 1, "name": 1, "anime": 1, "img_url": 1}):
         url = str(doc.get("img_url") or "").strip()
         by_url[url].append(
-            {"id": str(doc.get("id", "")), "name": doc.get("name", ""), "anime": doc.get("anime", "")}
+            {
+                "id": str(doc.get("id", "")),
+                "name": doc.get("name", ""),
+                "anime": doc.get("anime", ""),
+            }
         )
 
     urls = [url for url in by_url if url]
@@ -139,6 +149,7 @@ async def main() -> None:
     async with httpx.AsyncClient(
         limits=limits, timeout=httpx.Timeout(30.0, connect=10.0), headers=headers
     ) as client:
+
         async def fetch_url(url: str) -> tuple[str, dict]:
             return url, await fetch(client, sem, url)
 
@@ -166,7 +177,10 @@ async def main() -> None:
     hashes: dict[str, list[str]] = defaultdict(list)
     for url, result in results.items():
         if result.get("error") or result.get("status") != 200 or "w" not in result:
-            key = result.get("error") or f"http:{result.get('status')}:{result.get('ctype', '').split(';')[0]}"
+            key = (
+                result.get("error")
+                or f"http:{result.get('status')}:{result.get('ctype', '').split(';')[0]}"
+            )
             errors[key] += len(by_url[url])
             continue
         width, height = result["w"], result["h"]
@@ -178,7 +192,11 @@ async def main() -> None:
 
     repeated = {sha: group for sha, group in hashes.items() if len(group) > 1}
     print("SUMMARY", flush=True)
-    print("ok_docs", sum(len(by_url[u]) for u in results if "w" in results[u] and not results[u].get("error")), flush=True)
+    print(
+        "ok_docs",
+        sum(len(by_url[u]) for u in results if "w" in results[u] and not results[u].get("error")),
+        flush=True,
+    )
     print("error_docs", sum(errors.values()), "errors", errors.most_common(10), flush=True)
     print("low_res", dict(low), flush=True)
     print(

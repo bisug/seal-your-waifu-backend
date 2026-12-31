@@ -1,5 +1,5 @@
-from backend.core.constants import SELL_CHARACTER_PRICE
-from backend.modules.economy.sell import get_sell_price, get_sell_price_details
+from core.constants import SELL_CHARACTER_PRICE
+from modules.economy.sell import get_sell_price, get_sell_price_details
 
 
 def test_sell_price_is_fixed_for_every_character():
@@ -11,7 +11,7 @@ def test_sell_price_applies_role_bonus():
     from unittest.mock import patch
 
     with patch(
-        "backend.modules.economy.sell.apply_role_bonus",
+        "modules.economy.sell.apply_role_bonus",
         return_value=(SELL_CHARACTER_PRICE + 10, 10),
     ) as bonus:
         assert get_sell_price_details(7) == (SELL_CHARACTER_PRICE + 10, 10)

@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-import backend.services.roles as roles_mod
+import services.roles as roles_mod
 
 
 def _run_get_sudo_records(db_sudos, sudo_users=None):

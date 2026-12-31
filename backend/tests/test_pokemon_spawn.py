@@ -1,8 +1,8 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import backend.services.spawns as spawns
-from backend.services.spawns import spawn_name_variants
+import services.spawns as spawns
+from services.spawns import spawn_name_variants
 
 
 class _UpdateResult:
@@ -164,7 +164,7 @@ def test_send_pokemon_spawn_tops_up_short_sample_to_four_choices():
     client = AsyncMock(send_media_safe=AsyncMock(return_value=MagicMock(id=777)))
 
     with (
-        patch("backend.database.pokemon_catalog_collection", catalog),
+        patch("database.pokemon_catalog_collection", catalog),
         patch.object(spawns, "get_active_pokemon_spawn", AsyncMock(return_value=None)),
         patch.object(spawns, "_get_recent_pokemon_spawn_dexes", AsyncMock(return_value=[])),
         patch.object(spawns, "set_active_pokemon_spawn", AsyncMock()),
@@ -199,7 +199,7 @@ def test_send_pokemon_spawn_rich_choices_and_records_history():
     )
 
     with (
-        patch("backend.database.pokemon_catalog_collection", catalog),
+        patch("database.pokemon_catalog_collection", catalog),
         patch.object(spawns, "get_active_pokemon_spawn", AsyncMock(return_value=None)),
         patch.object(spawns, "_get_recent_pokemon_spawn_dexes", AsyncMock(return_value=["1", "4"])),
         patch.object(spawns, "set_active_pokemon_spawn", AsyncMock()) as set_active,

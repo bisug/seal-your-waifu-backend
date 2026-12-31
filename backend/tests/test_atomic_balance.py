@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services import balance
+from services import balance
 
 
 @pytest.mark.asyncio

@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.core import worker
+from core import worker
 
 
 class _AsyncDocs:

@@ -1,4 +1,4 @@
-from backend.modules.games.battle import (
+from modules.games.battle import (
     FALLBACK_STATS,
     effectiveness_text,
     simulate_battle,

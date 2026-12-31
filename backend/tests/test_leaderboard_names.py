@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pyrogram.errors import PeerIdInvalid
 
-from backend.modules.info import leaderboard as lb_mod
+from modules.info import leaderboard as lb_mod
 
 
 class FakeTgUser:

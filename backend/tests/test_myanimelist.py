@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.services import myanimelist
+from services import myanimelist
 
 
 @pytest.mark.asyncio

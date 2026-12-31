@@ -2,9 +2,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.core import cache
-from backend.core.utils import reply_media_dynamic, send_media_dynamic
-from backend.database import connection
+from core import cache
+from core.utils import reply_media_dynamic, send_media_dynamic
+from database import connection
 
 
 @pytest.mark.asyncio
@@ -46,7 +46,7 @@ async def test_send_media_dynamic_fallback_on_error():
 @pytest.mark.asyncio
 async def test_pokemon_set_active_invalidates_cache():
 
-    import backend.services.pokemon as poke_mod
+    import services.pokemon as poke_mod
 
     with (
         patch.object(
@@ -69,7 +69,7 @@ async def test_pokemon_set_active_invalidates_cache():
 @pytest.mark.asyncio
 async def test_pokemon_grant_invalidates_cache():
 
-    import backend.services.pokemon as poke_mod
+    import services.pokemon as poke_mod
 
     with (
         patch.object(
@@ -91,7 +91,7 @@ async def test_pokemon_grant_invalidates_cache():
 
 def test_harem_group_and_sort_mixed_ids_and_favorites():
 
-    from backend.modules.collection.harem import _group_and_sort
+    from modules.collection.harem import _group_and_sort
 
     chars = [
         {"id": 101, "name": "Rem", "anime": "Re:Zero"},
@@ -114,7 +114,7 @@ def test_harem_group_and_sort_mixed_ids_and_favorites():
 @pytest.mark.asyncio
 async def test_ensure_user_pokemon_state_projection():
 
-    import backend.services.pokemon as poke_mod
+    import services.pokemon as poke_mod
 
     mock_find_one = AsyncMock(return_value={"id": 999, "pokemon": [], "current_pokemon": None})
     with patch.object(poke_mod.user_collection, "find_one", new=mock_find_one):
@@ -129,7 +129,7 @@ async def test_ensure_user_pokemon_state_projection():
 @pytest.mark.asyncio
 async def test_invalidate_user_cache_normalizes_uid():
 
-    import backend.core.cache as cache_mod
+    import core.cache as cache_mod
 
     with (
         patch.object(cache_mod, "_cache", MagicMock()),
@@ -149,7 +149,7 @@ async def test_invalidate_user_cache_normalizes_uid():
 @pytest.mark.asyncio
 async def test_sync_user_to_cache_uses_user_id_query():
 
-    import backend.services.leaderboard as lb_mod
+    import services.leaderboard as lb_mod
 
     mock_find = AsyncMock(
         return_value={
@@ -170,7 +170,7 @@ async def test_sync_user_to_cache_uses_user_id_query():
 
     with (
         patch.object(lb_mod, "_cache", mock_cache),
-        patch("backend.database.user_collection.find_one", new=mock_find),
+        patch("database.user_collection.find_one", new=mock_find),
         patch.object(lb_mod, "publish_leaderboard_update", new=AsyncMock()),
     ):
         await lb_mod.sync_user_to_cache(100)
@@ -186,16 +186,16 @@ async def test_sync_user_to_cache_uses_user_id_query():
 @pytest.mark.asyncio
 async def test_roles_grant_upload_reward_invalidates_cache_and_syncs():
 
-    import backend.services.roles as roles_mod
+    import services.roles as roles_mod
 
     with (
         patch.object(roles_mod, "get_user_role", return_value="uploader"),
         patch(
-            "backend.database.user_collection.update_one",
+            "database.user_collection.update_one",
             new=AsyncMock(return_value=MagicMock(matched_count=1)),
         ),
-        patch("backend.core.cache.invalidate_user_cache", new=AsyncMock()) as mock_inval,
-        patch("backend.services.leaderboard.sync_user_to_cache", new=AsyncMock()) as mock_sync,
+        patch("core.cache.invalidate_user_cache", new=AsyncMock()) as mock_inval,
+        patch("services.leaderboard.sync_user_to_cache", new=AsyncMock()) as mock_sync,
     ):
         res = await roles_mod.grant_upload_reward(55555)
         assert res is not None
@@ -207,7 +207,7 @@ async def test_roles_grant_upload_reward_invalidates_cache_and_syncs():
 @pytest.mark.asyncio
 async def test_sell_character_from_user_invalidates_cache():
 
-    import backend.modules.economy.sell as sell_mod
+    import modules.economy.sell as sell_mod
 
     user_data = {
         "id": 777,
@@ -237,15 +237,15 @@ async def test_sell_character_from_user_invalidates_cache():
 @pytest.mark.asyncio
 async def test_activate_pass_tier_invalidates_cache():
 
-    import backend.services.pass_payments as pp_mod
+    import services.pass_payments as pp_mod
 
     user_doc = {"id": 888, "pass_type": "free"}
     order = {"order_id": "po_test123", "tier": "premium"}
 
     with (
-        patch("backend.database.user_collection.find_one", new=AsyncMock(return_value=user_doc)),
+        patch("database.user_collection.find_one", new=AsyncMock(return_value=user_doc)),
         patch(
-            "backend.database.user_collection.update_one",
+            "database.user_collection.update_one",
             new=AsyncMock(return_value=MagicMock(modified_count=1)),
         ),
         patch.object(pp_mod, "sync_user_to_cache", new=AsyncMock()) as mock_sync,
@@ -260,7 +260,7 @@ async def test_activate_pass_tier_invalidates_cache():
 @pytest.mark.asyncio
 async def test_webapp_claim_quest_invalidates_cache():
 
-    import backend.webapp.routes.progression as prog_mod
+    import webapp.routes.progression as prog_mod
 
     user_quests = {"catch_master": {"progress": 2, "claimed": False}}
 
@@ -283,7 +283,7 @@ async def test_webapp_claim_quest_invalidates_cache():
 
 @pytest.mark.asyncio
 async def test_handle_errors_does_not_deny_plain_text():
-    from backend.core import utils as utils_mod
+    from core import utils as utils_mod
 
     class FakeMessage:
         def __init__(self):
@@ -299,8 +299,8 @@ async def test_handle_errors_does_not_deny_plain_text():
     msg = FakeMessage()
     with (
         patch.object(utils_mod.types, "Message", FakeMessage),
-        patch("backend.services.user.get_cached_user", AsyncMock(return_value=None)),
-        patch("backend.database.user_collection.find_one", AsyncMock()) as find_one,
+        patch("services.user.get_cached_user", AsyncMock(return_value=None)),
+        patch("database.user_collection.find_one", AsyncMock()) as find_one,
         patch.object(utils_mod, "_deny_unregistered", AsyncMock()) as deny,
     ):
         result = await handler(MagicMock(), msg)
@@ -311,7 +311,7 @@ async def test_handle_errors_does_not_deny_plain_text():
 
 @pytest.mark.asyncio
 async def test_handle_errors_denies_unregistered_commands():
-    from backend.core import utils as utils_mod
+    from core import utils as utils_mod
 
     class FakeMessage:
         def __init__(self):
@@ -327,8 +327,8 @@ async def test_handle_errors_denies_unregistered_commands():
     msg = FakeMessage()
     with (
         patch.object(utils_mod.types, "Message", FakeMessage),
-        patch("backend.services.user.get_cached_user", AsyncMock(return_value=None)),
-        patch("backend.database.user_collection.find_one", AsyncMock(return_value=None)),
+        patch("services.user.get_cached_user", AsyncMock(return_value=None)),
+        patch("database.user_collection.find_one", AsyncMock(return_value=None)),
         patch.object(utils_mod, "_deny_unregistered", AsyncMock()) as deny,
     ):
         result = await handler(MagicMock(), msg)
@@ -340,7 +340,7 @@ async def test_handle_errors_denies_unregistered_commands():
 async def test_bonus_param_duplicate_key_treated_as_already_claimed():
     from pymongo.errors import DuplicateKeyError
 
-    from backend.modules.info import start as start_mod
+    from modules.info import start as start_mod
 
     class FakeMessage:
         def __init__(self):
@@ -352,9 +352,9 @@ async def test_bonus_param_duplicate_key_treated_as_already_claimed():
     with (
         patch.object(start_mod.random, "random", MagicMock(return_value=0.9)),
         patch.object(start_mod.random, "randint", MagicMock(return_value=600)),
-        patch("backend.modules.info.start.invalidate_user_cache", AsyncMock()),
+        patch("modules.info.start.invalidate_user_cache", AsyncMock()),
         patch(
-            "backend.database.user_collection.update_one",
+            "database.user_collection.update_one",
             AsyncMock(
                 side_effect=DuplicateKeyError(
                     "E11000 dup key",
@@ -374,7 +374,7 @@ async def test_bonus_param_duplicate_key_treated_as_already_claimed():
 async def test_free_spin_duplicate_key_treated_as_already_used():
     from pymongo.errors import DuplicateKeyError
 
-    from backend.modules.info import start as start_mod
+    from modules.info import start as start_mod
 
     query = MagicMock(spec=start_mod.types.CallbackQuery)
     query.from_user = MagicMock()
@@ -390,10 +390,10 @@ async def test_free_spin_duplicate_key_treated_as_already_used():
         "img_url": "https://img/1.png",
     }
     with (
-        patch("backend.database.user_collection.find_one", AsyncMock(return_value=None)),
+        patch("database.user_collection.find_one", AsyncMock(return_value=None)),
         patch.object(start_mod, "sample_claim_character", AsyncMock(return_value=waifu)),
         patch(
-            "backend.database.user_collection.update_one",
+            "database.user_collection.update_one",
             AsyncMock(
                 side_effect=DuplicateKeyError(
                     "E11000 dup key",
@@ -411,7 +411,7 @@ async def test_free_spin_duplicate_key_treated_as_already_used():
 @pytest.mark.asyncio
 async def test_pay_rejects_bot_recipient():
 
-    from backend.modules.economy import balance as bal
+    from modules.economy import balance as bal
 
     msg = MagicMock()
     msg.command = ["pay", "100"]
@@ -434,10 +434,10 @@ async def test_pay_rejects_bot_recipient():
 @pytest.mark.asyncio
 async def test_add_char_to_user_rejects_non_dict_payload():
 
-    import backend.services.user as user_mod
+    import services.user as user_mod
 
     with (
-        patch("backend.database.user_collection.find_one_and_update", new=AsyncMock()) as mock_fau,
+        patch("database.user_collection.find_one_and_update", new=AsyncMock()) as mock_fau,
         patch.object(user_mod, "update_user_rank", new=AsyncMock()),
         patch.object(user_mod, "invalidate_user_cache", new=AsyncMock()),
     ):
@@ -448,10 +448,10 @@ async def test_add_char_to_user_rejects_non_dict_payload():
 @pytest.mark.asyncio
 async def test_add_char_to_user_rejects_dict_missing_id():
 
-    import backend.services.user as user_mod
+    import services.user as user_mod
 
     with (
-        patch("backend.database.user_collection.find_one_and_update", new=AsyncMock()) as mock_fau,
+        patch("database.user_collection.find_one_and_update", new=AsyncMock()) as mock_fau,
         patch.object(user_mod, "update_user_rank", new=AsyncMock()),
         patch.object(user_mod, "invalidate_user_cache", new=AsyncMock()),
     ):
@@ -462,7 +462,7 @@ async def test_add_char_to_user_rejects_dict_missing_id():
 @pytest.mark.asyncio
 async def test_achievements_single_award_under_concurrency():
 
-    import backend.modules.progression.achievements as ach_mod
+    import modules.progression.achievements as ach_mod
 
     user_doc = {"id": 555, "achievements": [], "balance": 0, "xp": 0, "guess_count": 20}
     original = ach_mod.ACHIEVEMENTS
@@ -480,11 +480,11 @@ async def test_achievements_single_award_under_concurrency():
     try:
         with (
             patch(
-                "backend.database.user_collection.find_one",
+                "database.user_collection.find_one",
                 new=AsyncMock(return_value=user_doc),
             ),
             patch(
-                "backend.database.user_collection.update_one",
+                "database.user_collection.update_one",
                 new=AsyncMock(
                     side_effect=[
                         MagicMock(modified_count=1),  # first claim
@@ -511,17 +511,17 @@ async def test_achievements_single_award_under_concurrency():
 @pytest.mark.asyncio
 async def test_egg_sell_filter_uses_elemmatch_not_positional_in_query():
 
-    import backend.modules.economy.hunt as hunt_mod
+    import modules.economy.hunt as hunt_mod
 
     mock_update = AsyncMock(return_value=MagicMock(modified_count=1))
     with (
         patch(
-            "backend.database.user_collection.find_one",
+            "database.user_collection.find_one",
             AsyncMock(
                 return_value={"id": 7, "eggs": [{"id": "e1", "tier": "common", "status": "fresh"}]}
             ),
         ),
-        patch("backend.database.user_collection.update_one", new=mock_update),
+        patch("database.user_collection.update_one", new=mock_update),
         patch.object(hunt_mod, "sync_user_to_cache", new=AsyncMock()),
         patch.object(hunt_mod, "invalidate_user_cache", new=AsyncMock()),
     ):
@@ -536,12 +536,12 @@ async def test_egg_sell_filter_uses_elemmatch_not_positional_in_query():
 @pytest.mark.asyncio
 async def test_egg_purify_filter_uses_elemmatch_not_positional_in_query():
 
-    import backend.modules.economy.hunt as hunt_mod
+    import modules.economy.hunt as hunt_mod
 
     mock_update = AsyncMock(return_value=MagicMock(modified_count=1))
     with (
         patch(
-            "backend.database.user_collection.find_one",
+            "database.user_collection.find_one",
             AsyncMock(
                 return_value={
                     "id": 8,
@@ -550,7 +550,7 @@ async def test_egg_purify_filter_uses_elemmatch_not_positional_in_query():
                 }
             ),
         ),
-        patch("backend.database.user_collection.update_one", new=mock_update),
+        patch("database.user_collection.update_one", new=mock_update),
         patch.object(hunt_mod, "sync_user_to_cache", new=AsyncMock()),
         patch.object(hunt_mod, "invalidate_user_cache", new=AsyncMock()),
     ):
@@ -566,7 +566,7 @@ async def test_duplicate_update_ignores_callback_queries():
     """Sequential button presses on the SAME inline message must not be
     swallowed by message re-delivery dedup (dedup key = source message id)."""
 
-    from backend.core import utils as utils_mod
+    from core import utils as utils_mod
 
     class FakeCache:
         async def set(self, *args, **kwargs):
@@ -594,7 +594,7 @@ async def test_duplicate_update_ignores_ephemeral_messages():
     from pyrogram import enums
     from pyrogram.types import Chat, Message
 
-    from backend.core import utils as utils_mod
+    from core import utils as utils_mod
 
     class FakeCache:
         async def set(self, *args, **kwargs):
@@ -620,7 +620,7 @@ async def test_duplicate_update_dedupes_regular_messages():
     from pyrogram import enums
     from pyrogram.types import Chat, Message
 
-    from backend.core import utils as utils_mod
+    from core import utils as utils_mod
 
     class FakeCache:
         async def set(self, *args, **kwargs):
@@ -641,7 +641,7 @@ async def test_duplicate_update_dedupes_regular_messages():
 
 
 def test_mongo_database_pool_options():
-    with patch("backend.database.connection.AsyncMongoClient") as mock_mongo:
+    with patch("database.connection.AsyncMongoClient") as mock_mongo:
         connection.Database("mongodb://localhost:27017")
         mock_mongo.assert_called_once()
         kwargs = mock_mongo.call_args.kwargs
@@ -670,7 +670,7 @@ async def test_cooldown_fail_closed_when_key_exists_and_ttl_fails():
 
 @pytest.mark.asyncio
 async def test_ensure_indexes_registers_unique_and_new_indexes():
-    from backend.database.indexes import ensure_indexes
+    from database.indexes import ensure_indexes
 
     mock_db = MagicMock()
     mock_db.users = MagicMock()
@@ -756,7 +756,7 @@ async def test_ensure_indexes_registers_unique_and_new_indexes():
 
 @pytest.mark.asyncio
 async def test_upgrade_index_to_unique_transitions_legacy_index():
-    from backend.database.indexes import _upgrade_index_to_unique
+    from database.indexes import _upgrade_index_to_unique
 
     mock_col = MagicMock()
     mock_col.name = "active_spawns"
@@ -774,7 +774,7 @@ async def test_upgrade_index_to_unique_transitions_legacy_index():
 
 @pytest.mark.asyncio
 async def test_upgrade_index_to_unique_skips_when_already_unique():
-    from backend.database.indexes import _upgrade_index_to_unique
+    from database.indexes import _upgrade_index_to_unique
 
     mock_col = MagicMock()
     mock_col.name = "active_spawns"
@@ -792,7 +792,7 @@ async def test_upgrade_index_to_unique_skips_when_already_unique():
 
 @pytest.mark.asyncio
 async def test_deduplicate_spawns_keeps_newest():
-    from backend.database.indexes import _deduplicate_spawns
+    from database.indexes import _deduplicate_spawns
 
     class FakeCursor:
         def __init__(self, items):
@@ -833,7 +833,7 @@ async def test_deduplicate_spawns_keeps_newest():
 
 @pytest.mark.asyncio
 async def test_deduplicate_group_user_totals_merges_counts():
-    from backend.database.indexes import _deduplicate_group_user_totals
+    from database.indexes import _deduplicate_group_user_totals
 
     class FakeCursor:
         def __init__(self, items):
@@ -889,7 +889,7 @@ async def test_deduplicate_group_user_totals_merges_counts():
 async def test_ensure_indexes_code_86_reactive_recovery():
     from pymongo.errors import OperationFailure
 
-    from backend.database.indexes import ensure_indexes
+    from database.indexes import ensure_indexes
 
     mock_db = MagicMock()
     for attr in [
@@ -921,7 +921,7 @@ async def test_ensure_indexes_code_86_reactive_recovery():
 
     # Simulate spawns failing with IndexKeySpecsConflict code 86 on first attempt
     error_msg = (
-        'An existing index has the same name as the requested index. '
+        "An existing index has the same name as the requested index. "
         'Requested index: { v: 2, unique: true, key: { chat_id: 1 }, name: "chat_id_1" }, '
         'existing index: { v: 2, key: { chat_id: 1 }, name: "chat_id_1" }'
     )
@@ -943,7 +943,7 @@ async def test_ensure_indexes_code_86_reactive_recovery():
 async def test_ensure_indexes_code_11000_duplicate_key_recovery():
     from pymongo.errors import OperationFailure
 
-    from backend.database.indexes import ensure_indexes
+    from database.indexes import ensure_indexes
 
     mock_db = MagicMock()
     for attr in [
@@ -987,19 +987,17 @@ async def test_ensure_indexes_code_11000_duplicate_key_recovery():
     assert mock_db.spawns.create_index.await_count == 3
 
 
-
-
 def test_cachetools_integration_and_eviction():
     from cachetools import LRUCache, TLRUCache, TTLCache
 
-    from backend.core import cache as core_cache
-    from backend.modules.admin import eval as admin_eval
-    from backend.modules.admin import update_char
-    from backend.modules.info import char_search, leaderboard
-    from backend.services import global_bans, pokemon, spawns
-    from backend.webapp import auth as webapp_auth
-    from backend.webapp.routes import auth as route_auth
-    from backend.webapp.routes import harem
+    from core import cache as core_cache
+    from modules.admin import eval as admin_eval
+    from modules.admin import update_char
+    from modules.info import char_search, leaderboard
+    from services import global_bans, pokemon, spawns
+    from webapp import auth as webapp_auth
+    from webapp.routes import auth as route_auth
+    from webapp.routes import harem
 
     # Global bans TTLCache
     assert isinstance(global_bans._user_cache, TTLCache)
@@ -1046,7 +1044,7 @@ def test_cachetools_integration_and_eviction():
 
 @pytest.mark.asyncio
 async def test_on_left_chat_member_cleans_up_group_and_spawns():
-    from backend.modules.social.chat_logs import on_left_chat_member
+    from modules.social.chat_logs import on_left_chat_member
 
     mock_me = MagicMock()
     mock_me.id = 12345
@@ -1058,11 +1056,18 @@ async def test_on_left_chat_member_cleans_up_group_and_spawns():
     message.left_chat_member.id = 12345
 
     with (
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
-        patch("backend.modules.social.chat_logs.app", mock_app),
-        patch("backend.modules.social.chat_logs.group_collection.delete_one", new_callable=AsyncMock) as del_grp,
-        patch("backend.modules.social.chat_logs.spawns_collection.delete_one", new_callable=AsyncMock) as del_spw,
-        patch("backend.modules.social.chat_logs.message_counts_collection.delete_one", new_callable=AsyncMock) as del_msg,
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("modules.social.chat_logs.app", mock_app),
+        patch(
+            "modules.social.chat_logs.group_collection.delete_one", new_callable=AsyncMock
+        ) as del_grp,
+        patch(
+            "modules.social.chat_logs.spawns_collection.delete_one", new_callable=AsyncMock
+        ) as del_spw,
+        patch(
+            "modules.social.chat_logs.message_counts_collection.delete_one",
+            new_callable=AsyncMock,
+        ) as del_msg,
     ):
         await on_left_chat_member(None, message)
         del_grp.assert_awaited_once_with({"group_id": -100999})
@@ -1072,7 +1077,7 @@ async def test_on_left_chat_member_cleans_up_group_and_spawns():
 
 @pytest.mark.asyncio
 async def test_on_new_chat_members_registers_group_when_bot_added():
-    from backend.modules.social.chat_logs import on_new_chat_members
+    from modules.social.chat_logs import on_new_chat_members
 
     mock_client = MagicMock()
     mock_client.me.id = 12345
@@ -1085,13 +1090,13 @@ async def test_on_new_chat_members_registers_group_when_bot_added():
     message.new_chat_members = [bot_user]
 
     with (
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
         patch(
-            "backend.modules.social.chat_logs.group_collection.find_one",
+            "modules.social.chat_logs.group_collection.find_one",
             AsyncMock(return_value=None),
         ),
         patch(
-            "backend.modules.social.chat_logs.group_collection.insert_one",
+            "modules.social.chat_logs.group_collection.insert_one",
             new_callable=AsyncMock,
         ) as ins_grp,
     ):
@@ -1101,7 +1106,7 @@ async def test_on_new_chat_members_registers_group_when_bot_added():
 
 @pytest.mark.asyncio
 async def test_on_new_chat_members_ignores_other_users():
-    from backend.modules.social.chat_logs import on_new_chat_members
+    from modules.social.chat_logs import on_new_chat_members
 
     mock_client = MagicMock()
     mock_client.me.id = 12345
@@ -1114,13 +1119,13 @@ async def test_on_new_chat_members_ignores_other_users():
     message.new_chat_members = [other_user]
 
     with (
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
         patch(
-            "backend.modules.social.chat_logs.group_collection.find_one",
+            "modules.social.chat_logs.group_collection.find_one",
             new_callable=AsyncMock,
         ) as find_grp,
         patch(
-            "backend.modules.social.chat_logs.group_collection.insert_one",
+            "modules.social.chat_logs.group_collection.insert_one",
             new_callable=AsyncMock,
         ) as ins_grp,
     ):
@@ -1131,7 +1136,7 @@ async def test_on_new_chat_members_ignores_other_users():
 
 @pytest.mark.asyncio
 async def test_chat_logs_does_not_call_get_me_when_cached():
-    from backend.modules.social.chat_logs import on_new_chat_members
+    from modules.social.chat_logs import on_new_chat_members
 
     mock_client = MagicMock()
     mock_client.me.id = 12345
@@ -1143,15 +1148,11 @@ async def test_chat_logs_does_not_call_get_me_when_cached():
     message.new_chat_members = [MagicMock(id=99999)]
 
     with (
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
         patch(
-            "backend.modules.social.chat_logs.group_collection.find_one",
+            "modules.social.chat_logs.group_collection.find_one",
             AsyncMock(return_value=None),
         ),
     ):
         await on_new_chat_members(mock_client, message)
         mock_client.get_me.assert_not_awaited()
-
-
-
-

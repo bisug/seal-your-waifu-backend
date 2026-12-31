@@ -102,7 +102,7 @@ def evolution_dexes(species: dict) -> list[int]:
 
 
 async def main() -> None:
-    from backend.database import pokemon_catalog_collection
+    from database import pokemon_catalog_collection
 
     count = 0
 
@@ -128,6 +128,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())

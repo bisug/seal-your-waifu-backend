@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.modules.collection import manage as manage_mod
-from backend.modules.info import privacy as privacy_mod
+from modules.collection import manage as manage_mod
+from modules.info import privacy as privacy_mod
 
 
 class FakeUser:
@@ -36,7 +36,7 @@ async def test_wishlist_list_fetches_catalog_in_one_query():
     with (
         patch.object(manage_mod, "get_user_data", AsyncMock(return_value=user)),
         patch.object(manage_mod, "collection", collection),
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
     ):
         await manage_mod.wishlist_handler(None, message)
 
@@ -64,7 +64,7 @@ async def test_gdpr_cancel_button_cancels_without_deleting():
 
     with (
         patch.object(privacy_mod, "user_collection", users),
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
     ):
         await privacy_mod.gdpr_callback(None, query)
 
@@ -98,7 +98,7 @@ async def test_gdpr_delete_unlinks_referrers_with_one_update_many():
         patch.object(privacy_mod, "group_user_totals_collection", misc_collections),
         patch.object(privacy_mod, "cache_delete", AsyncMock()),
         patch.object(privacy_mod, "invalidate_user_cache", AsyncMock()),
-        patch("backend.core.utils.ensure_registered", AsyncMock(return_value=True)),
+        patch("core.utils.ensure_registered", AsyncMock(return_value=True)),
     ):
         await privacy_mod.gdpr_callback(None, query)
 

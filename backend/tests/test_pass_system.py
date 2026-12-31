@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.services import pass_config, pass_payments, progression
-from backend.webapp.routes import shop as shop_route
+from services import pass_config, pass_payments, progression
+from webapp.routes import shop as shop_route
 
 
 def test_pass_level_purchase_xp_matches_requested_levels():

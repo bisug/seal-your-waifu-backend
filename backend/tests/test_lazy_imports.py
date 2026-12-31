@@ -10,7 +10,7 @@ import subprocess
 import sys
 import textwrap
 
-from backend.services import pass_payments, uploads, waifu
+from services import pass_payments, uploads, waifu
 
 
 def _run(code: str) -> subprocess.CompletedProcess:
@@ -26,9 +26,9 @@ def test_httpx_is_deferred_on_module_import():
     code = textwrap.dedent(
         """
         import sys
-        import backend.services.uploads
-        import backend.services.pass_payments
-        import backend.services.waifu
+        import services.uploads
+        import services.pass_payments
+        import services.waifu
 
         assert "httpx" not in sys.modules
         assert "httpcore" not in sys.modules
@@ -45,11 +45,11 @@ def test_httpx_loads_on_first_use():
     code = textwrap.dedent(
         """
         import sys
-        import backend.services.waifu
+        import services.waifu
 
         assert "httpx" not in sys.modules
         # Touching the lazy name triggers the deferred load (PEP 810).
-        assert backend.services.waifu.httpx is not None
+        assert services.waifu.httpx is not None
         assert "httpx" in sys.modules
         print("loaded")
         """

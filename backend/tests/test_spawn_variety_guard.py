@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.database import r
-from backend.services import spawns
+from database import r
+from services import spawns
 
 
 class _Message:

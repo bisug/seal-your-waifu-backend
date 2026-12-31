@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pyrogram import enums, types
 
-from backend.core import utils as utils_mod
+from core import utils as utils_mod
 
 
 def _make_message(client):
@@ -89,7 +89,7 @@ async def test_notify_handler_error_answers_callback_queries():
 
 @pytest.mark.asyncio
 async def test_ensure_registered_user_denial_is_ephemeral():
-    from backend.gamebot import common as gb_common
+    from gamebot import common as gb_common
 
     client = MagicMock()
     client.send_message = AsyncMock(return_value=MagicMock())

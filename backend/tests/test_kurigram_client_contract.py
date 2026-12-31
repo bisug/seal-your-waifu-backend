@@ -17,7 +17,7 @@ from pyrogram import errors, filters
 from pyrogram.errors import BadMsgNotification
 from pyrogram.session import Session
 
-from backend.bots.base import SealClient, _collect_filter_commands
+from bots.base import SealClient, _collect_filter_commands
 
 
 def test_stop_forwards_kurigram_kwargs():

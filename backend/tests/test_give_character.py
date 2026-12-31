@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.modules.admin import give_character
+from modules.admin import give_character
 
 
 def _message(*, reply: bool) -> SimpleNamespace:
@@ -14,9 +14,7 @@ def _message(*, reply: bool) -> SimpleNamespace:
         reply_text=AsyncMock(),
     )
     if reply:
-        msg.reply_to_message = SimpleNamespace(
-            from_user=SimpleNamespace(id=99, first_name="Fan")
-        )
+        msg.reply_to_message = SimpleNamespace(from_user=SimpleNamespace(id=99, first_name="Fan"))
     return msg
 
 
@@ -36,6 +34,4 @@ async def test_give_credits_reply_target_or_sender(reply):
     ):
         await give_character.give_cmd.__wrapped__(None, message)
 
-    grant.assert_awaited_once_with(
-        expected, {"id": "c1", "name": "Hero"}
-    )
+    grant.assert_awaited_once_with(expected, {"id": "c1", "name": "Hero"})

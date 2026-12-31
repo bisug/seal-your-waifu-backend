@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 async def main() -> None:
-    from backend.database import collection, seal_db
-    from backend.services.waifu import PREMIUM_SOURCE, shop_character_filter
+    from database import collection, seal_db
+    from services.waifu import PREMIUM_SOURCE, shop_character_filter
 
     await seal_db.ping()
     await collection.create_index([("source", 1), ("retired", 1)])
@@ -28,6 +28,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    from backend.core.event_loop import run_with_uvloop
+    from core.event_loop import run_with_uvloop
 
     run_with_uvloop(main())
