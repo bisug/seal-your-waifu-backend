@@ -49,16 +49,16 @@ async def ensure_registered_user(message: types.Message) -> bool:
         [
             [
                 types.InlineKeyboardButton(
-                    "🚀 Start Bot in DM",
+                    "Start Bot in DM",
                     url=f"https://t.me/{config.BOT_USERNAME}?start=true",
                 )
             ]
         ]
     )
     text = (
-        "❌ <b>Access Denied!</b>\n\n"
+        "? <b>Registration required.</b>\n\n"
         f"<a href='tg://user?id={user.id}'>{html_escape(user.first_name)}</a>, "
-        "you must start the bot in private messages first to play and earn shards!"
+        "start the bot in private messages first to play and earn coins."
     )
     await reply_ephemeral(message, text, reply_markup=markup)
     return False

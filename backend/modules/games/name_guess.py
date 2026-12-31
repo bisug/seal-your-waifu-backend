@@ -201,9 +201,9 @@ async def nguess_check_handler(_, message: types.Message):
     mention = f'<a href="tg://user?id={message.from_user.id}">{html_escape(message.from_user.first_name)}</a>'
     target_name = html_escape(char["name"])
     success_msg = (
-        f"✅ {mention} identified <b>{target_name}</b>!\n"
-        f"💰 <b>Bounty:</b> +{reward} Coins\n"
-        f"🔥 <b>Progress:</b> {display_progress}/100{milestone_text}"
+        f"? {mention} identified <b>{target_name}</b>!\n"
+        f"?? <b>Bounty:</b> +{reward} Coins\n"
+        f"?? <b>Progress:</b> {display_progress}/100{milestone_text}"
     )
     await app.send_message_safe(
         chat_id, text=success_msg, parse_mode=enums.ParseMode.HTML, auto_delete=300

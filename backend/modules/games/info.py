@@ -7,13 +7,13 @@ from config import config
 @app.on_message(filters.command("games"))
 async def games_handler(_, message: types.Message):
     text = (
-        "<b>Games</b>\n\n"
-        "Play in chat and earn rewards:\n"
-        "- <code>/nguess</code> - guess the character from image\n"
-        "- <code>/quiz</code> - anime trivia\n"
-        "- <code>/scramble</code> - unscramble the character name\n\n"
-        "Rankings: <code>/top</code> (Games tab)\n"
-        "Your totals: <code>/stats</code>"
+        "🎮 <b>Games</b>\n\n"
+        "Play in chat and earn coins.\n\n"
+        "<b>/nguess</b> — guess the character from an image\n"
+        "<b>/quiz</b> — answer anime trivia\n"
+        "<b>/scramble</b> — unscramble a character name\n\n"
+        "<b>Leaderboard:</b> /top (select Games)\n"
+        "<b>Your totals:</b> /stats"
     )
     buttons = [
         [

@@ -109,11 +109,11 @@ async def stats(_, message: types.Message) -> None:
     game_by_id = {doc.get("id"): doc for doc in game_docs}
     game = game_by_id.get("gamebot_global_stats", {})
     nguess = game_by_id.get("nguess_global_stats", {})
-    total_games = int(game.get("total_games", 0))
-    quiz_wins = int(game.get("quiz_wins", 0))
-    scramble_wins = int(game.get("scramble_wins", 0))
-    nguess_wins = int(game.get("nguess_wins", 0))
-    nguess_total = int(nguess.get("total_guesses", 0))
+    quiz_wins = int(game.get("quiz_wins", 0) or 0)
+    scramble_wins = int(game.get("scramble_wins", 0) or 0)
+    nguess_wins = int(game.get("name_guess_wins", 0) or 0)
+    nguess_total = int(nguess.get("total_guesses", 0) or 0)
+    total_wins = quiz_wins + scramble_wins + nguess_wins
 
     await message.reply_text(
         "<b>Bot Statistics</b>\n\n"
@@ -123,7 +123,7 @@ async def stats(_, message: types.Message) -> None:
         f"<b>DB Latency:</b> <code>{db_ping:.2f} ms</code>\n"
         f"<b>Uptime:</b> <code>{uptime}</code>\n\n"
         "<b>Games</b>\n"
-        f"<b>Total Played:</b> <code>{total_games:,}</code>\n"
+        f"<b>Total Wins:</b> <code>{total_wins:,}</code>\n"
         f"<b>Nguess Wins:</b> <code>{nguess_wins:,}</code>\n"
         f"<b>Quiz Wins:</b> <code>{quiz_wins:,}</code>\n"
         f"<b>Scramble Wins:</b> <code>{scramble_wins:,}</code>\n"
