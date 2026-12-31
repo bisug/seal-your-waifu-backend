@@ -7,7 +7,7 @@ from pyrogram import Client, StopPropagation, enums, errors, types
 from pyrogram.errors import FloodWait
 from pyrogram.handlers import MessageHandler
 
-from bots.commands import GAMEBOT_CMDS, MAINBOT_CMDS
+from bots.commands import MAINBOT_CMDS
 from config import config
 from core.constants import MAX_FLOOD_WAIT_SECONDS, PERMISSION_DENIED_ERRORS
 from core.tasks import run_background_task
@@ -362,8 +362,6 @@ class SealClient(Client):
             config.BOT_USERNAME = me.username
             config.BOT_ID = me.id
             config.BOT_NAME = me.first_name
-        else:
-            config.GAME_BOT_USERNAME = me.username
 
         await self._set_commands_internal()
 
@@ -394,7 +392,7 @@ class SealClient(Client):
         try:
             commands = []
 
-            target_cmds = GAMEBOT_CMDS if self.name == "GameBot" else MAINBOT_CMDS
+            target_cmds = MAINBOT_CMDS
 
             for cmd, desc in target_cmds.items():
                 commands.append(types.BotCommand(command=cmd, description=desc))

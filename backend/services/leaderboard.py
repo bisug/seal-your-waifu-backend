@@ -16,7 +16,7 @@ def _zset_key(metric: str) -> str:
     return f"user_{name}_leaderboard"
 
 
-_ALL_LB_METRICS = ("level", "harem", "shards", "guesses")
+_ALL_LB_METRICS = ("level", "harem", "shards", "guesses", "games")
 _lb_dirty_metrics: set[str] = set()
 
 

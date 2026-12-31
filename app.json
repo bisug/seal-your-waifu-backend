@@ -8,11 +8,7 @@
   "stack": "heroku-26",
   "env": {
     "TOKEN": {
-      "description": "Main Telegram bot token from BotFather.",
-      "required": true
-    },
-    "SUB_TOKEN": {
-      "description": "Secondary GameBot token from BotFather.",
+      "description": "Telegram bot token from BotFather.",
       "required": true
     },
     "API_ID": {

@@ -60,12 +60,13 @@ EGG_TIERS = frozendict(
     }
 )
 
-METRIC_ORDER = ["harem", "shards", "level", "guesses"]
+METRIC_ORDER = ["harem", "shards", "level", "guesses", "games"]
 METRICS = frozendict(
     {
         "harem": {"label": "Harem", "field": "char_count", "icon": "◈"},
         "shards": {"label": "Coins", "field": "balance", "icon": "🪙"},
         "level": {"label": "Level", "field": "xp", "icon": "◉"},
         "guesses": {"label": "Guesses", "field": "guess_count", "icon": "◎"},
+        "games": {"label": "Game Wins", "field": "gamebot_wins", "icon": "🎮"},
     }
 )

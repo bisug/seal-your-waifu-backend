@@ -1,6 +1,6 @@
 ﻿# Seal Your Waifu Backend
 
-Backend for Seal Your Waifu: Telegram main bot + GameBot, FastAPI API, MongoDB, and Mini App auth/WebSocket endpoints.
+Backend for Seal Your Waifu: Telegram bot, FastAPI API, MongoDB, and Mini App auth/WebSocket endpoints.
 
 Frontend repo: https://github.com/bisug/seal-your-waifu-frontend
 
@@ -15,12 +15,13 @@ Frontend repo: https://github.com/bisug/seal-your-waifu-frontend
 ## Project layout
 
 ```text
-backend/                 # Python package
-  backend/               # app code (bots, webapp, services, database, modules)
+backend/                 # Python package (bots, webapp, services, database, modules)
   tests/                 # pytest suite
   scripts/               # maintenance scripts
-  pyproject.toml         # dependencies
-  uv.lock
+Dockerfile
+compose.yaml
+pyproject.toml           # dependencies
+uv.lock
 Procfile                 # Heroku web process
 app.json                 # Heroku app metadata / config vars
 docs/deployment/         # deployment notes
@@ -43,8 +44,7 @@ uv sync --locked --group dev
 
 Fill required values in `backend/.env`:
 
-- `TOKEN` - main bot token
-- `SUB_TOKEN` - game bot token
+- `TOKEN` - bot token
 - `API_ID` / `API_HASH` - Telegram API credentials
 - `MONGO_URL` - MongoDB URI
 - `OWNER_ID` - owner Telegram user ID
@@ -54,7 +54,7 @@ Never commit real secrets. `.env` is ignored.
 
 ## Run locally
 
-API + both bots:
+API + bot:
 
 ```bash
 cd backend
@@ -68,7 +68,7 @@ cd backend
 uv run python __main__.py
 ```
 
-Important: run exactly **1** ASGI worker per bot token. Multiple workers can start duplicate Telegram clients.
+Important: run exactly **1** ASGI worker. Multiple workers can start duplicate Telegram clients.
 
 ## Verify
 

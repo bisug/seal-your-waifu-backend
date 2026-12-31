@@ -1,7 +1,7 @@
 from pymongo import ReturnDocument
 from pyrogram import types
 
-from bots.game import game_bot
+from bots.main import app
 from config import config
 from core.cache import get_cached_user, is_on_cooldown
 from core.utils import check_member_requirement, html_escape, reply_ephemeral
@@ -23,19 +23,15 @@ async def enforce_game_cooldown(message: types.Message, game: str) -> bool:
 
 async def send_requirement_failure(message: types.Message, reason: str, count: int = 0):
     if reason == "group_only":
-        text = "❌ <b>Group Required:</b> This game can only be played in group chats."
+        text = "<b>Group only.</b> Games work in group chats."
     elif reason == "member_count":
         text = (
-            "⚠️ <b>Security Level Low:</b> This sector must contain at least "
-            "<b>50 personnel</b> (members) to authorize GameBot operations.\n\n"
+            "<b>Not enough members.</b> This chat needs at least "
+            "<b>50 members</b> to play games.\n\n"
             f"Current count: <code>{count}</code>"
         )
     else:
-        text = (
-            f"🚫 <b>Main Bot Missing:</b> GameBot operations require the presence of "
-            f"<b>{config.BOT_NAME}</b> (@{config.BOT_USERNAME}) in this sector.\n\n"
-            "<i>Please add the Main Bot to authorize games!</i>"
-        )
+        text = "<b>Bot access needed.</b> I need proper access in this chat to run games."
     await reply_ephemeral(message, text)
 
 
@@ -73,7 +69,7 @@ async def ensure_gamebot_ready(message: types.Message, *, require_registered: bo
     if not message.from_user:
         return False
 
-    meets_req, reason, count = await check_member_requirement(game_bot, message.chat)
+    meets_req, reason, count = await check_member_requirement(app, message.chat)
     if not meets_req:
         await send_requirement_failure(message, reason, count)
         return False
@@ -124,4 +120,7 @@ async def award_gamebot_shards(
         )
 
     await sync_user_to_cache(user.id, updated)
+    from services.leaderboard import mark_leaderboard_dirty
+
+    mark_leaderboard_dirty(["games", "shards"])
     return updated or {}

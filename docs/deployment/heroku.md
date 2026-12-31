@@ -27,7 +27,6 @@ Never commit `.env`. Set config vars in Heroku:
 ```bash
 heroku config:set -a pumpkinpie \
   TOKEN=... \
-  SUB_TOKEN=... \
   API_ID=... \
   API_HASH=... \
   MONGO_URL=... \

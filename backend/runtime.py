@@ -1,8 +1,8 @@
 """Registry of the running bot clients, set once by runner.start_bots().
 
-Services resolve a client by bot name here instead of importing the
-`app`/`game_bot` singletons, which keeps the import graph acyclic and lets
-tests inject fakes via set_clients().
+Services resolve a client by bot name here instead of importing bot
+singletons directly, which keeps the import graph acyclic and lets tests
+inject fakes via set_clients().
 """
 
 from __future__ import annotations

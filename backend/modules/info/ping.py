@@ -11,7 +11,7 @@ from pyrogram.handlers import MessageHandler
 
 from core.bot_filters import StartTime
 from core.utils import handle_errors
-from database import collection, db, group_collection, user_collection
+from database import collection, db, group_collection, sessions_collection, user_collection
 
 
 def load_handlers(bot):
@@ -103,12 +103,30 @@ async def stats(_, message: types.Message) -> None:
     total_groups = await group_collection.estimated_document_count()
     uptime = get_readable_time(time.time() - StartTime)
 
+    game_docs = await sessions_collection.find(
+        {"id": {"$in": ["gamebot_global_stats", "nguess_global_stats"]}}
+    ).to_list(length=2)
+    game_by_id = {doc.get("id"): doc for doc in game_docs}
+    game = game_by_id.get("gamebot_global_stats", {})
+    nguess = game_by_id.get("nguess_global_stats", {})
+    total_games = int(game.get("total_games", 0))
+    quiz_wins = int(game.get("quiz_wins", 0))
+    scramble_wins = int(game.get("scramble_wins", 0))
+    nguess_wins = int(game.get("nguess_wins", 0))
+    nguess_total = int(nguess.get("total_guesses", 0))
+
     await message.reply_text(
         "<b>Bot Statistics</b>\n\n"
         f"<b>Characters:</b> <code>{total_characters:,}</code>\n"
         f"<b>Users:</b> <code>{total_users:,}</code>\n"
         f"<b>Groups:</b> <code>{total_groups:,}</code>\n"
         f"<b>DB Latency:</b> <code>{db_ping:.2f} ms</code>\n"
-        f"<b>Uptime:</b> <code>{uptime}</code>",
+        f"<b>Uptime:</b> <code>{uptime}</code>\n\n"
+        "<b>Games</b>\n"
+        f"<b>Total Played:</b> <code>{total_games:,}</code>\n"
+        f"<b>Nguess Wins:</b> <code>{nguess_wins:,}</code>\n"
+        f"<b>Quiz Wins:</b> <code>{quiz_wins:,}</code>\n"
+        f"<b>Scramble Wins:</b> <code>{scramble_wins:,}</code>\n"
+        f"<b>Nguess Attempts:</b> <code>{nguess_total:,}</code>",
         parse_mode=enums.ParseMode.HTML,
     )

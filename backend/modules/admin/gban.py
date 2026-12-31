@@ -1,7 +1,6 @@
 from cachetools import TTLCache
 from pyrogram import ContinuePropagation, StopPropagation, enums, errors, filters, types
 
-from bots.game import game_bot
 from bots.main import app
 from core.bot_filters import sudo_filter
 from core.constants import PERMISSION_DENIED_ERRORS
@@ -243,18 +242,8 @@ async def app_gban_message_guard(client, message: types.Message):
     await _gban_message_guard(client, message)
 
 
-@game_bot.on_message(~filters.bot, group=-30)
-async def game_bot_gban_message_guard(client, message: types.Message):
-    await _gban_message_guard(client, message)
-
-
 @app.on_callback_query(group=-30)
 async def app_gban_callback_guard(client, query: types.CallbackQuery):
-    await _gban_callback_guard(client, query)
-
-
-@game_bot.on_callback_query(group=-30)
-async def game_bot_gban_callback_guard(client, query: types.CallbackQuery):
     await _gban_callback_guard(client, query)
 
 
@@ -369,7 +358,6 @@ async def gban_group_handler(_, message: types.Message):
     )
 
     await _leave_banned_chat(app, chat_id, reason=reason)
-    await _leave_banned_chat(game_bot, chat_id, reason=reason)
 
 
 @app.on_message(filters.command(["ungbangroup", "ungchatban"]) & sudo_filter)

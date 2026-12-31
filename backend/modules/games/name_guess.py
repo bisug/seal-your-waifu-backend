@@ -4,11 +4,11 @@ from datetime import timedelta
 from pymongo import ReturnDocument
 from pyrogram import enums, filters, types
 
-from bots.game import game_bot
+from bots.main import app
 from core.tasks import run_background_task
 from core.utils import get_now_utc, html_escape
 from database import collection, sessions_collection
-from gamebot.common import (
+from modules.games.common import (
     award_gamebot_shards,
     enforce_game_cooldown,
     ensure_gamebot_ready,
@@ -29,7 +29,7 @@ async def start_nguess_game(chat_id):
     cursor = await collection.aggregate([{"$sample": {"size": 1}}])
     res = await cursor.to_list(length=1)
     if not res:
-        return await game_bot.send_message_safe(
+        return await app.send_message_safe(
             chat_id,
             text=html_escape("No characters available for a guess."),
             auto_delete=300,
@@ -54,7 +54,7 @@ async def start_nguess_game(chat_id):
     anime_name = char["anime"]
     briefing = f"Identify this character from the series <b>{html_escape(anime_name)}</b>"
     char_img = get_character_image(char)
-    sent = await game_bot.send_media_safe(
+    sent = await app.send_media_safe(
         chat_id,
         media_url=char_img,
         caption=briefing,
@@ -63,7 +63,7 @@ async def start_nguess_game(chat_id):
     )
     if not sent:
         await sessions_collection.delete_one({"_id": f"nguess:{chat_id}"})
-        await game_bot.send_message_safe(
+        await app.send_message_safe(
             chat_id, text=html_escape("CRITICAL FAILURE: Transponder link lost."), auto_delete=300
         )
 
@@ -79,7 +79,7 @@ def get_name_variants(name: str):
     return variants
 
 
-@game_bot.on_message(filters.command("nguess"))
+@app.on_message(filters.command("nguess"))
 async def nguess_start_handler(_, message: types.Message):
     chat_id = message.chat.id
     if not await ensure_gamebot_ready(message):
@@ -147,7 +147,7 @@ async def _milestone_bonus() -> tuple[int, str, int]:
     return bonus, text, total_guesses
 
 
-@game_bot.on_message(
+@app.on_message(
     filters.text & filters.group & ~filters.command(["nguess", "top", "ctop"]), group=10
 )
 async def nguess_check_handler(_, message: types.Message):
@@ -205,7 +205,7 @@ async def nguess_check_handler(_, message: types.Message):
         f"💰 <b>Bounty:</b> +{reward} Coins\n"
         f"🔥 <b>Progress:</b> {display_progress}/100{milestone_text}"
     )
-    await game_bot.send_message_safe(
+    await app.send_message_safe(
         chat_id, text=success_msg, parse_mode=enums.ParseMode.HTML, auto_delete=300
     )
 

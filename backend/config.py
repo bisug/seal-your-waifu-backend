@@ -17,11 +17,9 @@ class Config(BaseSettings):
     )
 
     TOKEN: str = ""
-    SUB_TOKEN: str = ""
     BOT_USERNAME: str = "SealYourWaifuBot"
     BOT_ID: int | None = None
     BOT_NAME: str = "SEAL YOUR WAIFU"
-    GAME_BOT_USERNAME: str | None = None
 
     API_ID: int = 0
     API_HASH: str = ""

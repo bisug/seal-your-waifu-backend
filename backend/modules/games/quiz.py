@@ -7,11 +7,11 @@ import httpx
 from pymongo import ReturnDocument
 from pyrogram import enums, filters, types
 
-from bots.game import game_bot
+from bots.main import app
 from core.logging import get_logger
 from core.utils import get_now_utc, html_escape
 from database import quiz_questions_collection, sessions_collection
-from gamebot.common import award_gamebot_shards, enforce_game_cooldown, ensure_gamebot_ready
+from modules.games.common import award_gamebot_shards, enforce_game_cooldown, ensure_gamebot_ready
 
 LOGGER = get_logger(__name__)
 QUIZ_API_URL = "https://opentdb.com/api.php?amount=1&category=31"
@@ -19,7 +19,7 @@ QUIZ_REWARD = 250
 QUIZ_TTL = timedelta(seconds=30)
 
 
-@game_bot.on_message(filters.command("quiz"))
+@app.on_message(filters.command("quiz"))
 async def quiz_cmd(_, message: types.Message):
     if not await ensure_gamebot_ready(message):
         return
@@ -42,7 +42,7 @@ async def quiz_cmd(_, message: types.Message):
             if questions:
                 result = questions[0]
             else:
-                return await game_bot.send_message_safe(
+                return await app.send_message_safe(
                     message.chat.id,
                     "❌ <b>No quiz question available right now. Try again later.</b>",
                     parse_mode=enums.ParseMode.HTML,
@@ -89,7 +89,7 @@ async def quiz_cmd(_, message: types.Message):
             f"<b>Question:</b> {question}\n\n"
             f"⏱ <i>You have 30 seconds to answer!</i>"
         )
-        sent = await game_bot.send_message_safe(
+        sent = await app.send_message_safe(
             message.chat.id,
             text,
             reply_markup=types.InlineKeyboardMarkup(buttons),
@@ -99,14 +99,14 @@ async def quiz_cmd(_, message: types.Message):
             await sessions_collection.delete_one({"_id": session_id})
     except Exception as e:
         LOGGER.error(f"Quiz Error: {e}")
-        await game_bot.send_message_safe(
+        await app.send_message_safe(
             message.chat.id,
             "❌ <b>An error occurred while starting the quiz.</b>",
             parse_mode=enums.ParseMode.HTML,
         )
 
 
-@game_bot.on_callback_query(filters.regex(r"^qz:"))
+@app.on_callback_query(filters.regex(r"^qz:"))
 async def quiz_callback_handler(_, query: types.CallbackQuery):
     data = query.data.split(":")
     if len(data) != 3:
@@ -125,7 +125,7 @@ async def quiz_callback_handler(_, query: types.CallbackQuery):
     if expires_at and expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=UTC)
     if expires_at and expires_at <= now:
-        await game_bot.edit_message_text_safe(
+        await app.edit_message_text_safe(
             query.message.chat.id,
             query.message.id,
             "⏱ <b>Time's up!</b> The quiz has expired.",
@@ -174,7 +174,7 @@ async def quiz_callback_handler(_, query: types.CallbackQuery):
             f"❌ <b>Wrong!</b>\n\nThe correct answer was: <b>{html_escape(correct_answer_text)}</b>"
         )
     await sessions_collection.delete_one({"_id": session_id})
-    await game_bot.edit_message_text_safe(
+    await app.edit_message_text_safe(
         query.message.chat.id,
         query.message.id,
         f"{query.message.text.split('⏱')[0]}\n\n{result_text}",

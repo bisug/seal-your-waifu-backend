@@ -62,7 +62,6 @@ def _format_startup_status(startup_status: dict | None) -> list[str]:
         f"<code>Monitor</code>    → {_status_text(startup_status.get('resource_monitor'))}",
     ]
     lines.extend(_format_bot_status("MainBot", startup_status.get("main_bot")))
-    lines.extend(_format_bot_status("GameBot", startup_status.get("game_bot")))
     return lines
 
 

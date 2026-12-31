@@ -6,12 +6,12 @@ from datetime import timedelta
 
 from pyrogram import enums, filters, types
 
-from bots.game import game_bot
+from bots.main import app
 from core.logging import get_logger
 from core.tasks import run_background_task
 from core.utils import get_now_utc, html_escape
 from database import collection, sessions_collection
-from gamebot.common import (
+from modules.games.common import (
     award_gamebot_shards,
     enforce_game_cooldown,
     ensure_gamebot_ready,
@@ -60,7 +60,7 @@ async def game_timeout_manager(chat_id, start_time):
             f"The word was: <b>{html_escape(target)}</b>\n"
             f"Character: <b>{html_escape(char_name)}</b>"
         )
-        await game_bot.send_message_safe(chat_id, text, parse_mode=enums.ParseMode.HTML)
+        await app.send_message_safe(chat_id, text, parse_mode=enums.ParseMode.HTML)
 
 
 async def start_scramble_game(chat_id):
@@ -70,7 +70,7 @@ async def start_scramble_game(chat_id):
         if existing:
             elapsed = time.time() - existing.get("start_time", 0)
             if elapsed < TIMEOUT:
-                return await game_bot.send_message_safe(
+                return await app.send_message_safe(
                     chat_id,
                     f"⚠️ <b>Game Active:</b> A scramble game is already in progress! Use <code>/scramble</code> again in {int(TIMEOUT - elapsed)}s if no one identifies it.",
                     parse_mode=enums.ParseMode.HTML,
@@ -80,7 +80,7 @@ async def start_scramble_game(chat_id):
         cursor = await collection.aggregate([{"$sample": {"size": 1}}])
         res = await cursor.to_list(length=1)
         if not res:
-            return await game_bot.send_message_safe(
+            return await app.send_message_safe(
                 chat_id, "❌ <b>No characters found.</b>", parse_mode=enums.ParseMode.HTML
             )
         char = res[0]
@@ -117,19 +117,19 @@ async def start_scramble_game(chat_id):
             f"💰 <b>Reward:</b> {REWARD} Coins\n"
             f"⏱ <b>Time:</b> 1 minute"
         )
-        await game_bot.send_message_safe(chat_id, text, parse_mode=enums.ParseMode.HTML)
+        await app.send_message_safe(chat_id, text, parse_mode=enums.ParseMode.HTML)
 
         run_background_task(game_timeout_manager(chat_id, start_time))
     except Exception as e:
         LOGGER.error(f"Error in start_scramble_game: {e}")
-        await game_bot.send_message_safe(
+        await app.send_message_safe(
             chat_id,
             "❌ <b>Could not start the game.</b>",
             parse_mode=enums.ParseMode.HTML,
         )
 
 
-@game_bot.on_message(filters.command("scramble"))
+@app.on_message(filters.command("scramble"))
 async def scramble_cmd_handler(_, message: types.Message):
     if not await ensure_gamebot_ready(message):
         return
@@ -138,7 +138,7 @@ async def scramble_cmd_handler(_, message: types.Message):
     await start_scramble_game(message.chat.id)
 
 
-@game_bot.on_message(filters.text & filters.group, group=11)
+@app.on_message(filters.text & filters.group, group=11)
 async def scramble_guess_handler(_, message: types.Message):
     if not message.text or message.text.startswith("/") or not message.from_user:
         return
@@ -180,7 +180,7 @@ async def scramble_guess_handler(_, message: types.Message):
         mention = (
             f'<a href="tg://user?id={user_id}">{html_escape(message.from_user.first_name)}</a>'
         )
-        await game_bot.send_message_safe(
+        await app.send_message_safe(
             chat_id,
             f"🎉 {mention} unscrambled it correctly!\n"
             f"✅ The word was: <b>{html_escape(session['target_word'])}</b>\n"

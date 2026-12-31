@@ -160,7 +160,7 @@ async def pass_payment_reconciliation_loop():
 async def sync_leaderboard_periodic():
 
     await asyncio.sleep(60)
-    metrics = ["level", "harem", "shards", "guesses"]
+    metrics = ["level", "harem", "shards", "guesses", "games"]
     while True:
         for metric in metrics:
             try:

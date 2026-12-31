@@ -41,9 +41,8 @@ def validate_init_data(init_data: str):
 
         data_check_string = "\n".join([f"{k}={v}" for k, v in sorted(vals.items())])
 
-        for token in [config.TOKEN, config.SUB_TOKEN]:
-            if not token:
-                continue
+        token = config.TOKEN
+        if token:
             secret_key = _webapp_secret_key(token)
             h = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
 

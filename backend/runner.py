@@ -1,7 +1,6 @@
 import asyncio
 
 import runtime
-from bots.game import game_bot
 from bots.main import app
 from core.logging import get_logger, install_exception_hooks, setup_logging
 from services.roles import sudo_roles, sudo_users
@@ -63,7 +62,7 @@ async def _bootstrap_infrastructure(status: dict):
 
 
 async def _verify_pokemon_catalog(status: dict):
-    """Warn loudly when the Pokémon catalog is empty.
+    """Warn loudly when the PokAcmon catalog is empty.
 
     The catalog is populated out of band by scripts/pokemon_import.py and
     nothing seeds it at deploy time, so a fresh or half-provisioned database
@@ -76,18 +75,18 @@ async def _verify_pokemon_catalog(status: dict):
         count = await pokemon_catalog_collection.count_documents({"enabled": {"$ne": False}})
     except Exception as e:
         status["pokemon_catalog"] = f"unknown:{type(e).__name__}"
-        LOGGER.warning("Could not verify the Pokémon catalog: %s", e)
+        LOGGER.warning("Could not verify the PokAcmon catalog: %s", e)
         return
 
     status["pokemon_catalog"] = f"loaded:{count}"
     if count == 0:
         LOGGER.error(
-            "Pokémon catalog is empty; the Pokedex and wild Pokémon spawns will not work. "
+            "PokAcmon catalog is empty; the Pokedex and wild PokAcmon spawns will not work. "
             "Run `python scripts/pokemon_import.py` once against this database "
             "(needs network access to pokeapi.co)."
         )
     else:
-        LOGGER.info("Pokémon catalog verified: %s entries.", count)
+        LOGGER.info("PokAcmon catalog verified: %s entries.", count)
 
 
 def _bot_status(bot, *, state: str) -> dict:
@@ -102,24 +101,6 @@ def _bot_status(bot, *, state: str) -> dict:
         "modules_loaded": len(getattr(bot, "loaded_modules", []) or []),
         "modules_failed": getattr(bot, "failed_modules", []) or [],
     }
-
-
-async def _start_game_bot(status: dict, started_bots: list) -> bool:
-    """Start GameBot without taking MainBot down when its token is invalid."""
-    try:
-        await game_bot.start()
-    except Exception as e:
-        status["game_bot"] = {"state": f"failed:{type(e).__name__}", "error": str(e)}
-        LOGGER.error("GameBot failed to start; MainBot keeps running: %s", e)
-        try:
-            if getattr(game_bot, "is_connected", False):
-                await game_bot.stop()
-        except Exception as stop_error:
-            LOGGER.warning("GameBot cleanup after failed start also failed: %s", stop_error)
-        return False
-    started_bots.append(game_bot)
-    status["game_bot"] = _bot_status(game_bot, state="started")
-    return True
 
 
 async def _notify_startup(status: dict):
@@ -200,7 +181,6 @@ async def start_bots():
             "indexes": "pending",
             "characters": "pending",
             "main_bot": {"state": "pending"},
-            "game_bot": {"state": "pending"},
             "resource_monitor": "pending",
         }
 
@@ -220,19 +200,17 @@ async def start_bots():
                     LOGGER.info("Migrated %s legacy auth session key(s).", migrated)
             except Exception as e:
                 LOGGER.warning("Legacy auth session migration skipped: %s", e)
-            runtime.set_clients(app, game_bot)
+            runtime.set_clients(app)
 
             await app.start()
             started_bots.append(app)
             status["main_bot"] = _bot_status(app, state="started")
 
-            game_bot_started = await _start_game_bot(status, started_bots)
-
             from core.resources import start_resource_monitor
 
             start_resource_monitor()
             status["resource_monitor"] = "started"
-            status["startup"] = "operational" if game_bot_started else "degraded"
+            status["startup"] = "operational"
 
             await _notify_startup(status)
             IS_STARTED = True
@@ -275,15 +253,12 @@ async def stop_bots():
         LOGGER.warning(f"Failed to flush message counts before shutdown: {e}")
     await cancel_background_tasks()
 
-    for bot in (app, game_bot):
-        if not bot:
-            continue
+    if app and getattr(app, "is_connected", False):
         try:
-            if getattr(bot, "is_connected", False):
-                await bot.stop()
+            await app.stop()
         except Exception as e:
             LOGGER.warning(
-                f"Failed to stop {getattr(bot, 'name', type(bot).__name__)} cleanly: {e}"
+                "Failed to stop %s cleanly: %s", getattr(app, "name", type(app).__name__), e
             )
     await close_connections()
     runtime.clear()

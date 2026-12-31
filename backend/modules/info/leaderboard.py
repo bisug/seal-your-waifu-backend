@@ -151,6 +151,8 @@ async def _fetch_top_from_zset(metric: str, limit: int) -> list | None:
             "avatar": 1,
             "pass_type": 1,
         }
+        if metric == "games":
+            projection.update({"guess_count": 1, "quiz_count": 1, "scramble_count": 1})
         mongo_users = await user_collection.find({"id": {"$in": user_ids}}, projection).to_list(
             length=len(user_ids)
         )
@@ -188,6 +190,13 @@ async def get_top_users(metric: str, limit: int = 10):
         return results
 
     field = METRICS[metric]["field"]
+    extra = {}
+    if metric == "games":
+        extra = {
+            "guess_count": {"$ifNull": ["$guess_count", 0]},
+            "quiz_count": {"$ifNull": ["$quiz_count", 0]},
+            "scramble_count": {"$ifNull": ["$scramble_count", 0]},
+        }
     pipeline = [
         {
             "$project": {
@@ -198,6 +207,7 @@ async def get_top_users(metric: str, limit: int = 10):
                 "avatar": 1,
                 "pass_type": 1,
                 field: {"$ifNull": [f"${field}", 0]},
+                **extra,
             }
         },
         {"$sort": {field: -1}},
@@ -220,6 +230,8 @@ def _format_metric_value(metric: str, value) -> str:
         return f"{value:,} 🪙"
     if metric == "guesses":
         return f"{value:,} Guesses"
+    if metric == "games":
+        return f"{value:,} Wins"
     return f"{value:,} Chars"
 
 
@@ -249,7 +261,19 @@ def build_leaderboard_text(metric: str, users: list):
     for i, user in enumerate(users, 1):
         mention = _leaderboard_mention(user)
         value = _format_metric_value(metric, user.get(info["field"], 0))
-        text += f"{i}. {mention} ➾ <b>{value}</b>\n"
+        if metric == "games":
+            parts = []
+            for key, label in (
+                ("guess_count", "nguess"),
+                ("quiz_count", "quiz"),
+                ("scramble_count", "scramble"),
+            ):
+                if user.get(key):
+                    parts.append(f"{label} {int(user[key]):,}")
+            detail = f" <i>({', '.join(parts)})</i>" if parts else ""
+            text += f"{i}. {mention} ? <b>{value}</b>{detail}\n"
+        else:
+            text += f"{i}. {mention} ? <b>{value}</b>\n"
     text += "\n━━━━━━━━━━━━━━━━━━━━━"
     return text
 

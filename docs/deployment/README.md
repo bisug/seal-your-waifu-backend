@@ -24,8 +24,7 @@ Minimum:
 
 | Variable | Purpose |
 | --- | --- |
-| `TOKEN` | Main Telegram bot token |
-| `SUB_TOKEN` | Game bot token |
+| `TOKEN` | Telegram bot token |
 | `API_ID` / `API_HASH` | Telegram API credentials |
 | `MONGO_URL` | MongoDB connection string |
 | `OWNER_ID` | Owner Telegram user ID |
