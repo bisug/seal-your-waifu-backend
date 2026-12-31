@@ -1,78 +1,42 @@
 # Deployment
 
-## Backend on Heroku
+## Backend (Heroku)
 
-The backend deploys to Heroku with the `heroku/python` buildpack on the
-`heroku-26` stack. See the [Heroku guide](heroku.md) for the full flow.
+The backend runs on Heroku app **`pumpkinpie`** (`heroku/python` buildpack).
 
-The backend must run on a persistent host: it starts Telegram clients, background
-workers, and a MongoDB connection. Run exactly **one** web worker per bot token.
-Multiple workers start duplicate Telegram clients.
+- Guide: [heroku.md](heroku.md)
+- Process: `Procfile`
+- Config vars: `../../backend/.env.example` and `../../app.json`
 
-For local runs, build `backend/Dockerfile` from the `backend/` context with
-`docker build -t seal-bot:local backend`, or use `backend/compose.yaml`. That image
-is API-only.
+The backend must run as a persistent process (Telegram bots + background workers + MongoDB). Run exactly **1 web dyno worker process** (`--workers 1`).
 
-## Frontend
+## Frontend (Cloudflare Pages)
 
-The Mini App is a dependency-free static site under `frontend/`. Publish the files
-as-is; no build step is required. Set `API_BASE` and `API_PREFIX` in
-`frontend/assets/config.js` to the backend origin and `API_VERSION_PREFIX`, then set
-backend `WEB_APP_URL` to the frontend origin and use that URL in BotFather.
+Frontend is deployed separately from:
 
-## Environment variables
+- https://github.com/bisug/seal-your-waifu-frontend
 
-Runtime variables are set in Heroku Config Vars — never commit them. `TOKEN`,
-`SUB_TOKEN`, `API_ID`, `API_HASH`, `MONGO_URL`, `OWNER_ID`, and `WEB_APP_URL` need
-explicit values. The others have defaults in `backend/config.py` unless noted.
+Cloudflare Pages serves the static Mini App. Set backend `WEB_APP_URL` to the Pages URL.
 
-| Variable | Description |
+## Required config
+
+Minimum:
+
+| Variable | Purpose |
 | --- | --- |
-| `TOKEN` | Main bot token from BotFather |
-| `SUB_TOKEN` | Secondary game-bot token |
-| `API_ID` / `API_HASH` | From my.telegram.org |
+| `TOKEN` | Main Telegram bot token |
+| `SUB_TOKEN` | Game bot token |
+| `API_ID` / `API_HASH` | Telegram API credentials |
 | `MONGO_URL` | MongoDB connection string |
-| `OWNER_ID` | Your Telegram user id |
-| `SUDO_USERS` | Comma-separated Telegram ids |
-| `MAIN_GROUP_ID` / `GALLERY_CHANNEL_ID` / `LOG_GROUP_ID` | Channel/group ids |
-| `SUPPORT_CHAT` / `UPDATE_CHAT` | Chat handles |
-| `PHOTO_URL` | Public bot photo URL |
-| `IMGBB_API_KEY` | imgbb key for uploads |
-| `WEB_APP_URL` | Public HTTPS origin of your frontend (the Mini App) |
-| `MINI_APP_SHORT_NAME` | Short name set in BotFather |
-| `API_VERSION_PREFIX` | Must equal `API_PREFIX` in `frontend/assets/config.js` |
-| `LOG_LEVEL` | `INFO` |
-| `LOG_FORMAT` | `json` |
-| `LOG_FILE_ENABLED` | `false` in containers (no writable volume guarantees) |
+| `OWNER_ID` | Owner Telegram user ID |
+| `WEB_APP_URL` | Public HTTPS frontend URL |
 
-### Copy-ready env template
+Also set `API_VERSION_PREFIX` to match frontend `API_PREFIX` (default `v1_7b82`).
 
-```env
-TOKEN=
-SUB_TOKEN=
-API_ID=
-API_HASH=
-MONGO_URL=
-OWNER_ID=
-SUDO_USERS=
-MAIN_GROUP_ID=
-GALLERY_CHANNEL_ID=
-LOG_GROUP_ID=
-SUPPORT_CHAT=
-UPDATE_CHAT=
-PHOTO_URL=
-IMGBB_API_KEY=
-WEB_APP_URL=
-MINI_APP_SHORT_NAME=app
-API_VERSION_PREFIX=v1_7b82
-LOG_LEVEL=INFO
-LOG_FORMAT=json
-LOG_FILE_ENABLED=false
-```
+## After deploy
 
-## After the backend is reachable
-
-1. Confirm `/healthz` and `/readyz`.
-2. Set the same Mini App URL in BotFather as `WEB_APP_URL`.
-3. Redeploy the frontend after changing `API_BASE` or `API_PREFIX`.
-4. Watch startup logs for MongoDB, cache, command sync, and bot menu setup.
+1. Check `GET /healthz` returns ok.
+2. Check `GET /readyz` returns ready/degraded status.
+3. Confirm frontend `assets/config.js` points to the Heroku backend URL and correct `API_PREFIX`.
+4. Set the Mini App URL in BotFather to the Cloudflare Pages URL.
+5. Watch Heroku logs for MongoDB connect, bot startup, and command sync.
