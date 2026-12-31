@@ -6,14 +6,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from bots.game import game_bot as _game_bot
 from bots.main import app as _app
 from services import roles as roles_mod
 from services.audit import _sanitize_metadata, audit_record
 
 _shared_loop = asyncio.new_event_loop()
 _app._loop = _shared_loop
-_game_bot._loop = _shared_loop
 
 from modules.admin import eval as eval_mod
 from modules.admin import update_char as uc_mod

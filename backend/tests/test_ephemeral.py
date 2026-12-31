@@ -89,7 +89,7 @@ async def test_notify_handler_error_answers_callback_queries():
 
 @pytest.mark.asyncio
 async def test_ensure_registered_user_denial_is_ephemeral():
-    from gamebot import common as gb_common
+    from modules.games import common as gb_common
 
     client = MagicMock()
     client.send_message = AsyncMock(return_value=MagicMock())

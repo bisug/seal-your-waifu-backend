@@ -1,24 +1,8 @@
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
 import runner
-
-
-@pytest.mark.asyncio
-async def test_game_bot_failure_keeps_main_bot_running():
-    game_bot = MagicMock()
-    game_bot.start = AsyncMock(side_effect=RuntimeError("token expired"))
-    game_bot.is_connected = False
-    status: dict = {}
-    started_bots: list = []
-
-    with patch.object(runner, "game_bot", game_bot):
-        started = await runner._start_game_bot(status, started_bots)
-
-    assert started is False
-    assert started_bots == []
-    assert status["game_bot"]["state"] == "failed:RuntimeError"
 
 
 @pytest.mark.asyncio
