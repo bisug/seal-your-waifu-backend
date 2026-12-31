@@ -1,4 +1,4 @@
-# Stage 1: Pinned uv binary
+﻿# Stage 1: Pinned uv binary
 FROM ghcr.io/astral-sh/uv:0.13.5 AS uv
 
 # Stage 2: Dependency Builder
@@ -41,9 +41,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && \
 # Create a non-root user for security
 RUN useradd -m -u 1000 botuser
 
-# Copy application code explicitly to keep the image slim
-# The context (backend/) contains the package (backend/), config.py, and scripts/
-COPY --chown=botuser:botuser . /app/
+# Copy application code (backend/ dir contains package, config, scripts)
+COPY --chown=botuser:botuser backend/ /app/
 
 # Copy the dependency environment from the builder LAST so a host venv
 # that slipped into the build context can never shadow it
@@ -57,4 +56,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:${PORT:-8080}/readyz || exit 1
 
-CMD ["sh", "-c", "uvicorn backend.webapp.main:app --host 0.0.0.0 --port ${PORT:-8080} --loop uvloop --http httptools --no-server-header --no-date-header"]
+CMD ["sh", "-c", "uvicorn webapp.main:app --host 0.0.0.0 --port ${PORT:-8080} --loop uvloop --http httptools --no-server-header --no-date-header"]

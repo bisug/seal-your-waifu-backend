@@ -1,0 +1,26 @@
+﻿# Build context: repo root (see backend/compose.yaml)
+.git/
+.github/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.venv/
+**/*.env
+**/*.session
+**/*.session-journal
+**/*.log
+backend/tests/
+backend/logs/
+backend/db/
+backend/static/
+backend/Dockerfile
+backend/.dockerignore
+backend/compose.yaml
+docs/
+app.json
+Procfile
+README.md
+LICENSE
+.slugignore
+
