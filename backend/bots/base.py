@@ -65,7 +65,7 @@ class SealClient(Client):
             app_version="Seal-Bot v2",
             device_model="Seal-Server",
             system_version="Linux",
-            workdir="backend",
+            workdir=".",
         )
         self._kurigram_error_handler_registered = False
         self._modules_loaded = False
